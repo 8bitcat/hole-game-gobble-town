@@ -52,9 +52,9 @@ export function rita({ fro, w, stor, vand, antalMal = 3, svar = false, guld = nu
   // beställningen
   const raknat = {}; for (const s of saker) if (!s.guld && !['chili', 'igelkott', 'klocka', 'nyckel'].includes(s.id)) raknat[s.id] = (raknat[s.id] || 0) + 1;
   const kl = (k) => Object.keys(raknat).filter((id) => PRYLAR[id].k === k && PRYLAR[id].varld !== 'alla').sort((a, b) => raknat[b] - raknat[a]), mal = [], in_ = (id, andel, minst = 1) => { if (id && raknat[id] && !mal.some((m) => m.id === id)) mal.push({ id, n: Math.max(minst, Math.min(raknat[id], Math.round(raknat[id] * andel))) }); };
-  const hart = svar ? .8 : .62; in_(kl(1)[Math.floor(r() * Math.min(2, kl(1).length))], hart, 3); in_(ta(kl(Math.max(2, Math.min(4, stor - 2))).length ? kl(Math.max(2, Math.min(4, stor - 2))) : kl(2)), hart);
-  if (antalMal > 3 && stor > 4) in_(kl(stor - 1)[0], .5); if (raknat[VARELSE[V]] > 1) in_(VARELSE[V], .6); else if (har('nyckel') && raknat.kista && raknat.kista < 2 && saker.some((s) => s.id === 'nyckel')) in_('kista', 1);
-  in_(kl(stor)[0] || kl(stor - 1)[0], stor > 6 ? .5 : .7);
+  const hart = svar ? .92 : .8; in_(kl(1)[Math.floor(r() * Math.min(2, kl(1).length))], hart, 3); in_(ta(kl(Math.max(2, Math.min(4, stor - 2))).length ? kl(Math.max(2, Math.min(4, stor - 2))) : kl(2)), hart);
+  if (antalMal > 3 && stor > 4) in_(kl(stor - 1)[0], .7); if (raknat[VARELSE[V]] > 1) in_(VARELSE[V], .75); else if (har('nyckel') && raknat.kista && raknat.kista < 2 && saker.some((s) => s.id === 'nyckel')) in_('kista', 1);
+  in_(kl(stor)[0] || kl(stor - 1)[0], 1);
   if (spegel) { for (const s of saker) { s.x = -s.x; s.vr = -s.vr; if (s.gar) { s.gar.cx = -s.gar.cx; s.gar.fas = Math.PI - s.gar.fas; s.gar.fart = -s.gar.fart; } } for (const s of sten) s.x = -s.x; }
   return { w, varld: V, B, stor, start, saker, sten, mal: mal.slice(0, 4), vand, x: sx, z: sz };
 }
