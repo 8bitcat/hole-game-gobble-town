@@ -1,0 +1,7 @@
+.vscode/
+.claude/
+node_modules/
+dist/
+*.ipa
+*.log
+_tmp/
