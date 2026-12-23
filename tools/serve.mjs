@@ -1,0 +1,4 @@
+// node tools/serve.mjs [port] → spel/ på http://127.0.0.1:8493
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const ROT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', process.argv[3] || 'spel'), T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', m4a: 'audio/mp4', ttf: 'font/ttf', woff2: 'font/woff2' };
+http.createServer((q, s) => { const f = path.join(ROT, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); if (!f.startsWith(ROT) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(s); }).listen(+(process.argv[2] || 8493), '127.0.0.1');

@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#e9cfa4}canvas{display:block}</style><canvas id="c"></canvas><script type="module">
+import * as T from './vendor/three.module.js'; import {form} from './js/modell.js'; import {PRYLAR,hojd,bred} from './js/prylar.js';
+const q=new URLSearchParams(location.search),v=q.get('v'),R=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});R.setSize(1200,820);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const S=new T.Scene();S.background=new T.Color('#e9cfa4');S.add(new T.HemisphereLight('#fff6e6','#b98a63',1.9));const L=new T.DirectionalLight('#fff0d0',2.6);L.position.set(-9,16,8);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-16,right:16,top:14,bottom:-14});S.add(L);
+const g=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshLambertMaterial({color:'#e9cfa4'}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;S.add(g);
+const M=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});let x=-9.5,z=-5,rad=0;const l=Object.values(PRYLAR).filter(p=>p.varld===v);for(const p of l){const b=bred(p),sk=p.k<3?2:p.k<5?1.3:1;if(x+b*sk*2>12){x=-9.5;z+=rad+1.2;rad=0;}const m=new T.Mesh(form(p.id),M);m.castShadow=m.receiveShadow=true;m.scale.setScalar(sk);m.position.set(x+b*sk,hojd(p)/2*sk,z);m.rotation.y=.35;S.add(m);x+=b*sk*2+.5;rad=Math.max(rad,b*sk*1.7);}
+const C=new T.PerspectiveCamera(30,1200/820,.1,200);C.position.set(0,24,25);C.lookAt(0,0,.8);R.render(S,C);document.title='klar';</script>
