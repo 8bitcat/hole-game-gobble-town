@@ -10,7 +10,7 @@ export class Runda {
     this.x = bana.x; this.z = bana.z; this.vx = this.vz = 0; this.sx = this.sz = 0; this.niva = bana.start || 1; this.xp = NIVA_XP[this.niva]; this.magnet = 0; this.storre = 0; this.krympt = 0; this.r = RADIE[this.niva]; this.svit = 0; this.svitT = 0;
     const par = new Map(); this.saker = bana.saker.map((s) => { const k = new Kropp(PRYLAR[s.id], s.x, s.z, s.vr, s.y); k.guld = !!s.guld; k.last = !!s.last; k.gar = s.gar ? { ...s.gar } : null; par.set(s, k); if (s.pa) { k.ovanpa = par.get(s.pa); (k.ovanpa.barn ||= []).push(k); } return k; });
     this.fysik = new Fysik(this.saker.filter((k) => !k.ovanpa)); for (const k of this.saker) if (k.ovanpa) this.fysik.in(k);
-    this.fysik.vidSvald = (k) => this.svalj(k); this.fysik.vidDuns = (k, v) => this.vid('duns', { k, v }); this.is = bana.vand.has('is'); this.raket = bana.vand.has('raket') ? 1.6 : 1;
+    this.fysik.vidSvald = (k) => this.svalj(k); this.fysik.vidDuns = (k, v) => this.vid('duns', { k, v }); this.is = bana.vand.has('is') ? 1.9 : bana.vand.has('regn') ? 5.5 : 13; this.vind = bana.vand.has('storm') ? 1 : 0; this.sken = bana.vand.has('norrsken') ? 6 : 0; if (bana.vand.has('studs')) this.fysik.studs = .62; this.raket = bana.vand.has('raket') ? 1.6 : 1;
   }
   get storlek() { return Math.min(8, Math.max(1, this.niva + (this.storre > 0 ? HJALP.storre.steg : 0) - (this.krympt > 0 ? 1 : 0))); }
   get andel() { return this.niva >= 8 ? 1 : (this.xp - NIVA_XP[this.niva]) / (NIVA_XP[this.niva + 1] - NIVA_XP[this.niva]); }
@@ -22,11 +22,13 @@ export class Runda {
     if (this.gang) { this.t += dt; this.kvar -= dt; }
     for (const k of ['magnet', 'storre', 'krympt']) if (this[k] > 0) { this[k] = Math.max(0, this[k] - dt); if (!this[k]) this.vid('over', k); }
     if (this.svitT > 0 && (this.svitT -= dt) <= 0) this.svit = 0;
-    this.rorHal(dt, this.sx * this.fart, this.sz * this.fart); this.ga(dt); this.kann(dt); this.fysik.steg(dt);
+    if (this.sken && this.gang && (this.sken -= dt) <= 0) { this.sken = 11; this.magnet = Math.max(this.magnet, 2.5); this.vid('sken'); }   // norrskenet drar till sig saker var elfte sekund
+    const by = this.vind && this.gang ? Math.max(0, Math.sin(this.t * .8)) * .9 : 0; this.by = by;   // stormbyar knuffar hålet åt sidan
+    this.rorHal(dt, this.sx * this.fart + by, this.sz * this.fart); this.ga(dt); this.kann(dt); this.fysik.steg(dt);
     if (!this.slut && this.kvar <= 0) { this.kvar = 0; this.slut = 'tid'; this.vid('slut', this.saknas()); }
   }
   rorHal(dt, mx, mz) {
-    const f = 1 - Math.exp(-dt * (this.is ? 1.9 : 13)); this.vx += (mx - this.vx) * f; this.vz += (mz - this.vz) * f;
+    const f = 1 - Math.exp(-dt * this.is); this.vx += (mx - this.vx) * f; this.vz += (mz - this.vz) * f;
     let x = this.x + this.vx * dt, z = this.z + this.vz * dt; const g = this.bana.B - this.r * .35; x = Math.max(-g, Math.min(g, x)); z = Math.max(-g, Math.min(g, z));
     for (const s of this.bana.sten) { const m = Math.min(.75, this.r * .8), dx = x - s.x, dz = z - s.z, ox = s.hx + m - Math.abs(dx), oz = s.hz + m - Math.abs(dz); if (ox > 0 && oz > 0) { if (ox < oz) x = s.x + Math.sign(dx || 1) * (s.hx + m); else z = s.z + Math.sign(dz || 1) * (s.hz + m); } }
     const H = this.fysik.hal; H.vx = (x - this.x) / dt; H.vz = (z - this.z) / dt; this.x = H.x = x; this.z = H.z = z; this.r += (RADIE[this.storlek] - this.r) * Math.min(1, dt * 7); H.r = this.r;

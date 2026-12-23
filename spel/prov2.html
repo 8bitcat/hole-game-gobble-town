@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{margin:0;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas><script type="module">
+import {Scen} from './js/scen.js';import {Grotta} from './js/grotta.js';import {S as SP} from './js/framsteg.js';
+const q=new URLSearchParams(location.search),r=+(q.get('r')||0),S=new Scen(document.getElementById('c'));SP.bana=r*20+15;for(let i=1;i<=SP.bana;i++)SP.stj[i]=3;for(let a=0;a<=r;a++)for(let d=0;d<8;d++)SP.delar[a+'-'+d]=a<r?1:d<+(q.get('d')||8)?(q.get('g')?2:1):0;
+const G=new Grotta(S);G.synka({rum:r,del:+(q.get('d')||8)});G.visa();G.till(r,true);G.mx=+(q.get('x')||.6);G.mr=r;G.lage=q.get('l')||'vinka';G.lageT=99;for(let i=0;i<30;i++)G.steg(1/30,i/30+.3);S.rita(1);document.title='klar '+S.r.info.render.calls+' '+S.r.info.render.triangles;
+</script>

@@ -44,7 +44,7 @@ function impuls(b, rx, ry, rz, jx, jy, jz) {
 function trogVid(b, rx, ry, rz, nx, ny, nz) { invTrog(b, ry * nz - rz * ny, rz * nx - rx * nz, rx * ny - ry * nx, T); return b.im + nx * (T[1] * rz - T[2] * ry) + ny * (T[2] * rx - T[0] * rz) + nz * (T[0] * ry - T[1] * rx); }
 
 export class Fysik {
-  constructor(kroppar) { this.alla = kroppar; this.vakna = []; this.rest = 0; this.cell = 2.2; this.rutor = new Map(); for (const k of kroppar) this.in(k); this.hal = { x: 0, z: 0, r: .5, vx: 0, vz: 0 }; this.vidDuns = null; }
+  constructor(kroppar) { this.alla = kroppar; this.vakna = []; this.rest = 0; this.cell = 2.2; this.rutor = new Map(); for (const k of kroppar) this.in(k); this.hal = { x: 0, z: 0, r: .5, vx: 0, vz: 0 }; this.vidDuns = null; this.studs = STUDS; }
   nyckel(x, z) { return Math.round(x / this.cell) * 4096 + Math.round(z / this.cell); }
   in(k) { k.ruta = this.nyckel(k.x, k.z); let l = this.rutor.get(k.ruta); if (!l) this.rutor.set(k.ruta, l = []); l.push(k); }
   ur(k) { const l = this.rutor.get(k.ruta); if (l) { const i = l.indexOf(k); if (i >= 0) l.splice(i, 1); } }
@@ -102,7 +102,7 @@ export class Fysik {
       // väggen följer hålet, marken står still
       const vaggx = ny ? 0 : H.vx, vaggz = ny ? 0 : H.vz;
       const ux = k.vx + k.wy * rz - k.wz * ry - vaggx, uy = k.vy + k.wz * rx - k.wx * rz, uz = k.vz + k.wx * ry - k.wy * rx - vaggz, un = ux * nx + uy * ny + uz * nz;
-      traff = 1; const mal = Math.min(3, Math.max(0, dj - .01) * .18 / dt) + (un < -1.6 && v === 0 ? -un * STUDS : 0); if (un >= mal) continue;
+      traff = 1; const mal = Math.min(3, Math.max(0, dj - .01) * .18 / dt) + (un < -1.6 && v === 0 ? -un * this.studs : 0); if (un >= mal) continue;
       if (v === 0 && un < -2.2 && ny > .5) this.vidDuns?.(k, -un);
       const j = (mal - un) / trogVid(k, rx, ry, rz, nx, ny, nz); impuls(k, rx, ry, rz, nx * j, ny * j, nz * j);
       const tx = ux - un * nx, ty = uy - un * ny, tz = uz - un * nz, tl = hyp3(tx, ty, tz);

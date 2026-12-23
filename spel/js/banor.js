@@ -17,9 +17,11 @@ function drag(n) { // vilka vändningar banan har
   return ut;
 }
 export function rita({ fro, w, stor, vand, antalMal = 3, svar = false, guld = null, spegel = false, start = 1 }) {
-  const r = slump(fro), V = VARLDAR[w], B = 5.6 + stor * 1.32, saker = [], sten = [], lista = (k) => iVarld(V, k), ta = (l) => l[Math.floor(r() * l.length)], har = (x) => vand.has(x);
+  const r = slump(fro), V = VARLDAR[w], B = 5.6 + stor * 1.32, saker = [], sten = [], lista = (k) => iVarld(V, k), ta = (l) => l[Math.floor(r() * l.length)], har = (x) => vand.has(x), ringar = [];
+  if (har('jatte')) start = Math.max(start, 3); if (har('tag')) ringar.push(B * .62); if (har('band')) ringar.push(B * .42);
   const sx = 0, sz = B * .5, fri = (x, z, rad, marg = .16) => {
     if (Math.abs(x) > B - rad * .8 - .25 || Math.abs(z) > B - rad * .8 - .25 || Math.hypot(x - sx, z - sz) < rad + .95) return false;
+    for (const g of ringar) if (Math.abs(Math.hypot(x, z) - g) < rad + .72) return false;
     for (const s of saker) if (!s.pa && Math.hypot(s.x - x, s.z - z) < s.rad + rad + marg) return false;
     for (const s of sten) if (Math.abs(x - s.x) < s.hx + rad + .55 && Math.abs(z - s.z) < s.hz + rad + .55) return false; return true;
   };
@@ -47,7 +49,10 @@ export function rita({ fro, w, stor, vand, antalMal = 3, svar = false, guld = nu
   // vändningar
   const enstaka = (id, n, mer = {}) => { for (let i = 0; i < n; i++) for (let f = 0; f < 60; f++) { const x = (r() * 2 - 1) * (B - .6), z = (r() * 2 - 1) * (B - .6); if (fri(x, z, bred(PRYLAR[id]) + .1)) { lagg(id, x, z, r() * 6, mer); break; } } };
   if (har('klocka')) enstaka('klocka', 1 + Math.floor(stor / 4)); if (har('chili')) enstaka('chili', 2 + Math.floor(stor / 2)); if (har('igelkott')) enstaka('igelkott', 2 + Math.floor(stor / 4)); if (har('nyckel')) { enstaka('nyckel', 1); enstaka('kista', 1, { last: true }); }
-  if (har('djur') || har('band') || har('tag')) { const n = har('djur') || har('band') ? 3 + Math.floor(stor / 2) : 0; for (let i = har('tag') ? -1 : 0; i < n; i++) { const tag = i < 0, id = tag ? 'lok' : VARELSE[V], cr = tag ? B * .62 : 1 + r() * 1.6, cx = tag ? 0 : (r() * 2 - 1) * (B - cr - .8), cz = tag ? 0 : (r() * 2 - 1) * (B - cr - .8); lagg(id, cx + cr, cz, 0, { gar: { cx, cz, r: cr, fas: r() * 6.283, fart: (tag ? 1.9 : .8 + r() * .7) * (r() < .5 ? -1 : 1) }, pa: null, fritt: true }); } }
+  const gar = (id, cx, cz, cr, fas, fart) => lagg(id, cx + Math.cos(fas) * cr, cz + Math.sin(fas) * cr, 0, { gar: { cx, cz, r: cr, fas, fart }, pa: null, fritt: true }), hall = () => (r() < .5 ? -1 : 1);
+  if (har('tag')) gar('lok', 0, 0, B * .62, r() * 6.283, 1.9 * hall());
+  if (har('band')) for (let i = 0, f = r() * 6.283, h = hall(); i < 4; i++) gar('tina', 0, 0, B * .42, f + i * 1.571, 1.3 * h);
+  if (har('djur')) for (let i = 0; i < 3 + Math.floor(stor / 2); i++) { const cr = 1 + r() * 1.6; gar(VARELSE[V], (r() * 2 - 1) * (B - cr - .8), (r() * 2 - 1) * (B - cr - .8), cr, r() * 6.283, (.8 + r() * .7) * hall()); }
   if (guld) enstaka(guld, 1, { guld: true });
   // beställningen
   const raknat = {}; for (const s of saker) if (!s.guld && !['chili', 'igelkott', 'klocka', 'nyckel'].includes(s.id)) raknat[s.id] = (raknat[s.id] || 0) + 1;
@@ -56,7 +61,7 @@ export function rita({ fro, w, stor, vand, antalMal = 3, svar = false, guld = nu
   if (antalMal > 3 && stor > 4) in_(kl(stor - 1)[0], .7); if (raknat[VARELSE[V]] > 1) in_(VARELSE[V], .75); else if (har('nyckel') && raknat.kista && raknat.kista < 2 && saker.some((s) => s.id === 'nyckel')) in_('kista', 1);
   in_(kl(stor)[0] || kl(stor - 1)[0], 1);
   if (spegel) { for (const s of saker) { s.x = -s.x; s.vr = -s.vr; if (s.gar) { s.gar.cx = -s.gar.cx; s.gar.fas = Math.PI - s.gar.fas; s.gar.fart = -s.gar.fart; } } for (const s of sten) s.x = -s.x; }
-  return { w, varld: V, B, stor, start, saker, sten, mal: mal.slice(0, 4), vand, x: sx, z: sz };
+  return { w, varld: V, B, stor, start, saker, sten, ringar, mal: mal.slice(0, 4), vand, x: sx, z: sz };
 }
 export const arSvar = (n) => n % 5 === 0;
 export function bana(n) {
@@ -75,7 +80,7 @@ export const VECKOR = ['jatte', 'natt', 'flykt', 'raket'];
 export const veckoNr = (t = Date.now()) => Math.floor((dagNr(t) + 3) / 7);
 export function veckans(nr, i) {
   const slag = VECKOR[((nr % 4) + 4) % 4], j = ((nr * 5 + i) % DAGAR + DAGAR) % DAGAR, b = dagens(j); b.dag = null; b.vecka = slag; b.tid += 10;
-  if (slag === 'jatte') { b.start = 3; b.tid -= 10; } if (slag === 'natt') b.vand.add('natt'); if (slag === 'raket') b.vand.add('raket');
+  if (slag === 'jatte') { b.start = 3; b.tid -= 10; b.vand.add('jatte'); } if (slag === 'natt') b.vand.add('natt'); if (slag === 'raket') b.vand.add('raket');
   if (slag === 'flykt') for (const s of b.saker) if (!s.pa && !s.gar && PRYLAR[s.id].k === 1 && Math.abs(s.x) < b.B - 1.6 && Math.abs(s.z) < b.B - 1.6 && (s.x * 7 + s.z * 3) % 1 > -.4) s.gar = { cx: s.x, cz: s.z, r: .7, fas: s.x, fart: 1 };
   return b;
 }

@@ -20,6 +20,8 @@ export class Form {
   r(f, r, t, x = 0, y = 0, z = 0, rx = Math.PI / 2, ry = 0, n = 10, m = 5) { return this.lagg(new T.TorusGeometry(r, t, m, n), f, x, y, z, rx, ry); }
   // tak: sadeltak med gavlar
   tak(f, w, h, d, x = 0, y = 0, z = 0, ry = 0, gavel) { const g = new T.BufferGeometry(), a = w / 2, b = d / 2, v = [[-a, 0, -b], [a, 0, -b], [a, 0, b], [-a, 0, b], [-a, h, 0], [a, h, 0]], t = [[3, 2, 5], [3, 5, 4], [1, 0, 4], [1, 4, 5]], ga = [[0, 3, 4], [2, 1, 5]]; const gor = (l) => { const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(l.flat().flatMap((i) => v[i]), 3)); return q; }; this.lagg(gor(t), f, x, y, z, 0, ry, 0); return this.lagg(gor(ga), gavel || f, x, y, z, 0, ry, 0); }
+  // sätter in en annan ritning (Form) flyttad, vriden och skalad; dy = höjden över golvet
+  in(rita, x = 0, y = 0, z = 0, k = 1, ry = 0) { const A = new Form(); rita(A); const c = Math.cos(ry) * k, s = Math.sin(ry) * k; for (let i = 0; i < A.p.length; i += 3) { const a = A.p[i], b = A.p[i + 2]; this.p.push(x + a * c + b * s, y + A.p[i + 1] * k, z - a * s + b * c); } this.fa.push(...A.fa); return this; }
   golv() { for (let i = 1; i < this.p.length; i += 3) if (this.p[i] < 0) this.p[i] = 0; return this; }
   klar(sank = 0) { const g = new T.BufferGeometry(); if (sank) for (let i = 1; i < this.p.length; i += 3) this.p[i] -= sank; g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.fa, 3)); g.computeVertexNormals(); g.computeBoundingSphere(); return g; }
 }

@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{margin:0;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas><script type="module">
+import {Scen} from './js/scen.js';import {Varld} from './js/varld.js';import {Runda} from './js/runda.js';import {bana,veckans} from './js/banor.js';import {spela} from './js/robot.js';
+const q=new URLSearchParams(location.search),S=new Scen(document.getElementById('c')),V=new Varld(S),b=bana(+(q.get('n')||1));if(q.get('v'))b.vand.add(q.get('v'));const R=new Runda(b,{},(h,d)=>{if(h==='vaxer')V.vax=1;if(h==='klar')V.luft.konfetti(R.x,1,R.z,60)});V.bygg(R,q.get('kant')||'jord');R.gang=true;
+const T=+(q.get('t')||0);let t=0;const nasta=()=>{let m=null,d=1e9;for(const k of R.saker){if(k.borta||k.svald||!R.ryms(k)||['chili','igelkott'].includes(k.p.id))continue;const a=Math.hypot(k.x-R.x,k.z-R.z)-k.p.k*.6;if(a<d){d=a;m=k}}return m};
+while(t<T&&!R.slut){const m=nasta();if(m)R.styr(m.x-R.x,m.z-R.z);R.steg(1/30);V.steg(1/30,R);t+=1/30}if(q.get('stor')){R.niva=+q.get('stor');for(let i=0;i<20;i++){R.styr(0,0);R.steg(1/30);V.steg(1/30,R)}for(let i=0;i<60;i++)V.steg(1/30,R)}if(!V.natt)V.lampa.intensity=S.natt?26:0;
+if(S.natt)V.lampa.intensity=26;window.R=R;window.V=V;window.S=S;S.rita(t);const i=S.r.info.render;document.title='klar '+i.calls+' '+i.triangles;
+</script>
