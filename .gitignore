@@ -5,3 +5,4 @@ dist/
 *.ipa
 *.log
 _tmp/
+tools/ut/
