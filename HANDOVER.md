@@ -6,7 +6,7 @@
 - Prov: `node tools/bot.mjs koll` (alla banor går att klara), `tools/spela.cjs` (guiden), `tools/guidestor.cjs` (guiden när spelaren stör den), `tools/menyer.cjs <språk>` (alla rutor och mätning), `tools/kop.cjs` (köpen), `tools/film.cjs` (rörelser). `WEBKIT=1` kör Safaris motor, `TAK=<s>` höjer tidsgränsen.
 - Bilder: `tools/storebilder.cjs <språk …>|iap`, `tools/ikoner.cjs`, `tools/appikon.cjs`.
 - Balans: `C:/GamesProjects/balansagenten`, `node krav.mjs gobbletown`. Ändras `spel/js` ska koden kopieras och mätas igen.
-- Servern: `server/` → gobbletown.8bitcat.io, `bash tools/server-deploy.sh`, prov `node server/test.mjs`.
+- Servern: `server/` → gobbletown.8bitcat.io, `bash tools/server-deploy.sh`, prov `node server/test.mjs`. Sedan 24 dec 2026 ligger den på egna servern (stats8), inte hos Cloudflare. Kör aldrig `wrangler deploy`. Mer i `D:/GamesProjects/spelservrar/README.md`.
 - Bygge: `ios-linux/bygg.sh gobble <version>` i WSL genom byggkön. App Store: `asc/asc-app.mjs`, `asc-iap.mjs`, `asc-testflight.mjs`, `apple-privacy.rb`.
 - GitHub: 8bitcat/hole-game-gobble-town, `bash tools/push.sh origin main`. Självuppdatering: `tools/slapp.mjs`.
 

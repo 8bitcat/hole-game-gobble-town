@@ -1,5 +1,7 @@
 # Hole Game: Gobble Town – servern
 
+> Sedan 24 dec 2026 körs servern på egna servern (stats8), inte hos Cloudflare. Driftsätt med `bash tools/server-deploy.sh`, aldrig `wrangler deploy`. Taket på 100 namnrymder nedan gäller inte längre. Se `D:/GamesProjects/spelservrar/README.md`.
+
 `https://gobbletown.8bitcat.io` · Cloudflare Worker `gobbletown` + en
 SQLite-Durable Object (`Hub`). Ingen cron (`crons = []`): kom tillbaka-pushen körs av hubbens **larm** varje timme.
 Gratisnivån, ingen kostnad. Koden: [src/index.js](src/index.js). Kopierad från Dawnkeep Heroes server
