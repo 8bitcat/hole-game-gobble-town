@@ -51,7 +51,7 @@ export const StadSpel = {
   s_uppaten({ b, a }) {
     const R = this.R; if (a === R.jag) { ljud('mums'); ljud('stjarna', .7); skaka(25); this.varld.vax = 1; this.varld.skak = .6; this.varld.luft.konfetti(b.x, .5, b.z, 26, 6); this.hallapp(t('j.at', esc(b.namn)), 'gul'); F.S.sett.j3 = 1; stat('hal_uppatet', { plats: 'del' + (this.n + 1), vem: b.typ === 'bott' ? 'bott' : 'kompis' }); } else if (b === R.jag) { ljud('oj'); skaka(25); this.varld.skak = .9; this.ui.uppaten(a); }
   },
-  s_tillbaka() { ljud('plopp1', .7); this.ui.uppaten(null); },
+  s_tillbaka() { const K = this.varld.kam; K.x = this.R.x; K.z = this.R.z; K.d = null; ljud('plopp1', .7); this.ui.uppaten(null); },
   // ---------- resultatet ----------
   async s_slut() {
     const R = this.R, S = F.S, d = this.n, nat = !!this.natT; this.ui.uppaten(null); this.ui.tips(null); this.spak.pa = false; $('spak').classList.remove('pa'); await vanta(nat ? 1000 : 500); if (this.R !== R) return; if (nat) this.rum?.skicka({ t: 'slut' }); const st = R.stallning(), plats = R.plats, u = F.stadKlar(d, plats, R.jag.atna); S.svalda += R.svalda; const forr = S.mynt - u.mynt; F.spara(); sagTill();

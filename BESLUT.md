@@ -54,3 +54,15 @@ I BALANS: Hole Game: Gobble Town – 14 av 18 mål klaras (mätt 2026-12-24 01:5
 - Regeln: bara ljud Carl har lyssnat på och godkänt får ligga i ett inskick eller en självuppdatering. Alla 23 ljudfiler var AI-gjorda (Stable Audio, ACE-Step) och ligger i det inskickade 1.0 (1). Inskicket är orört.
 - 20 effekter och tre låtar är nu gjorda i kod med WebAudio. Prov: `tools/ljudkoll.cjs` GODKÄNT, köpprov GODKÄNT, guiden hel, 0 ljudfiler i paketet, I BALANS.
 - Släpps som 1.0.1 direkt när 1.0 är godkänd, se HANDOVER.md. Fram till dess ligger det i TestFlight som 1.0 (3).
+
+## Storstaden, andra hål och pånyttfödelse (24 dec, Carls önskemål)
+Carl: «efter några banor möta på andra hål (bottar och att man ska kunna spela mot kompisar i jättestora städer …), låsa upp större och större stadsdelar … äta ett annat hål … rebirth för att komma högre upp».
+- **När:** Storstaden öppnar efter bana 3, så att spelaren kan grunderna. Andra hål dyker upp på vanliga banor från bana 7, på var fjärde bana.
+- **Matchen:** 2,5 minuter, 5–8 hål. Först koner och träd, sedan bilar, hus och torn. Ett större hål äter ett mindre.
+- **Uppäten:** man är tillbaka efter 3 sekunder och behåller det mesta av storleken. På vanliga banor kostar det 4 sekunder, och äter man det andra hålet får man 5. Ingen match tar kronor ifrån en.
+- **Stadsdelar:** sex stycken, Torget → Parkstaden 12 kronor → Hamnstaden 35 → Köpstaden 70 → Tornstaden 120 → Centrum 185.
+- **Pånyttfödelse:** kostar 240 kronor första gången. Stadsdelarna börjar om, men man startar större, växer snabbare och får fler mynt i staden. Banor, stjärnor, mynt, grotta och köp rörs aldrig. Tre egna kanter visar hur många gånger man fötts om.
+- **Kompisar:** ett rum med länk eller kompiskod, tomma platser fylls av bottar. Lämnar en kompis tar en bott över. Ingen chatt och bara namn ur listan, så åldersgränsen 4+ står kvar.
+- **Inget nytt köp** och inga nya ljud. Staden återanvänder de ljud som redan finns i spelet.
+- **Servern:** gratisnivån rymmer 100 namnrymder och är full. Rummen körs därför i den klass som redan finns, utan ny kostnad.
+- **Mynten i staden** motsvarar ungefär en vanlig bana per match, så staden är inte en genväg förbi banorna.

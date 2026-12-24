@@ -27,9 +27,16 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://gobbletown.8b
 | `POST /tack/hamta` (oanvänd) | `{ id }` | `{ guld, fran:[{ namn, klass, guld, hjalte, t }] }` |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
 | `GET /v/<kod>` | | landningssida med «Open Gobble Town» → `gobbletown://v/<kod>` + App Store-länk (id 6851404605) |
+| `GET /rum/<kod>?id=&kant=&reb=` | WebSocket | kompisrummet i Storstaden, se nedan |
+| `POST /rum/ropa` | `{ id }` | `{ ok, antal }` – push till kompisarna: «spela med mig» (en mottagare får högst ett rop var 30:e minut, aldrig 21–08) |
+| `GET /r/<kod>` | | landningssida för en inbjudan till rummet |
 | `GET /handelse` | | `{ "id":"none", "start":"2099-12-30", "end":"2099-12-31" }` – ingen händelse i 1.0 (datumen ligger långt fram, så den är aldrig aktiv) |
 | `GET /` | | 200, en rad text |
 
+- **Rummet** heter som ägarens kompiskod. Servern skickar bara vidare det telefonerna säger och sparar ingen match.
+  Staden byggs av samma frö på varje telefon, ägaren styr bottarna och startar matchen. Lämnar någon tar en bott över hålet.
+  Klassen `Rum` körs inuti `Hub`-objekt som heter `rum:<kod>`, eftersom kontot har slagit i gratisnivåns tak på
+  100 Durable Object-namnrymder. Lägg därför aldrig till en egen klass i `wrangler.toml` utan att kolla taket först.
 - **`id`** är installationens slumpade uuid (16–64 tecken, `0-9A-Za-z-`). Den som har id:t är spelaren, så det
   visas aldrig för någon annan. Trasigt id → 400 `fel:'id'`.
 - **`/reg`** ger en sexsiffrig kod som är unik och stabil per id, och noterar «senast sedd». Alla fält utom `id`
