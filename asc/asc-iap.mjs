@@ -1,4 +1,4 @@
-// Build a Water Park: Slide Sim köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager).
+// Hole Game: Gobble Town köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager).
 // PRODUKTER = spelets butik (spel/js/plattform.js PRODUKTER, samma nycklar och priser; inga slumplådor). Kör `allt`. Nyckelfilen läses bara här för att signera anropen –
 // den skrivs aldrig ut. Verktyget skickar aldrig in något (köpen följer med 1.0 i samma reviewSubmission: node asc/asc-app.mjs skicka).
 //   node asc/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
@@ -12,10 +12,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'app', 'store');
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6850816303';   // Build a Water Park: Slide Sim
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6851404605';   // Hole Game: Gobble Town
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1242×2208 (spelsessionen tar den)
-const REVIEW = 'Open the game and tap "Shop" in the bottom bar (during the short first-run guide tap "Skip" first). All purchases are listed there and are delivered at once; coins and pearls are shown at the top. Whole Park, Sunshine Pass and the Starter Pack are non-consumable (one-time) and come back with "Restore purchases" at the bottom of the Shop and in the menu. The Starter Pack is offered for 72 hours from the third play session. Nothing has to be bought: the park earns coins by itself, and pearls come from goals and the daily gift.';
+const REVIEW = 'Tap "Shop" or the coin counter on the home screen (during the first-run guide tap "Skip" first). The shop is shown from the second launch, or as soon as five levels are cleared: launch the game, close it and launch it again to see it at once. All purchases are listed there and delivered at once. Helper box is consumable (10 magnets, 10 bigger holes, 10 clocks). The others are one-time purchases and come back with "Restore purchases" at the bottom of the shop. No loot boxes.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -39,22 +39,11 @@ async function alla(p) { const out = []; let next = p; while (next) { const j = 
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
 // ---------- köpen (1.0, betalplanen i PLAN.md). Namn ≤ 30, beskrivning ≤ 45 tecken. usd = pris i USA (basland). ----------
-const PFX = 'io.eightbitcat.buildawaterpark.';
+const PFX = 'io.eightbitcat.gobbletown.';
 // { sku: PFX + '<nyckel>', typ: 'CONSUMABLE' | 'NON_CONSUMABLE', usd: 0.99, loc: { 'en-US': [namn ≤ 30, beskrivning ≤ 45], sv: [...] } }
-const PRODUKTER = [
-  { sku: PFX + 'handfull', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ["Handful of Pearls", "60 pearls"], sv: ["En handfull pärlor", "60 pärlor"] } },
-  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ["Starter Pack", "5,000 coins, 80 pearls, golden flamingo"], sv: ["Startpaketet", "5 000 mynt, 80 pärlor, guldflamingo"] } },
-  { sku: PFX + 'hink', typ: 'CONSUMABLE', usd: 4.99, loc: { 'en-US': ["Bucket of Pearls", "350 pearls"], sv: ["En hink pärlor", "350 pärlor"] } },
-  { sku: PFX + 'solpass', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ["Sunshine Pass", "Double income forever"], sv: ["Solskenspasset", "Dubbla intäkter för alltid"] } },
-  { sku: PFX + 'skattkista', typ: 'CONSUMABLE', usd: 9.99, loc: { 'en-US': ["Treasure of Pearls", "800 pearls"], sv: ["En skatt av pärlor", "800 pärlor"] } },
-  { sku: PFX + 'allt', typ: 'NON_CONSUMABLE', usd: 19.99, loc: { 'en-US': ["Whole Park", "Sunshine Pass, 1,000 pearls, rainbow slide"], sv: ["Hela parken", "Solskenspasset, 1 000 pärlor, regnbågskana"] } },
-];
-// övriga språk: app/iap-<ASC-språk>.json { "<nyckel>": [namn, beskrivning] } (skrivs av spelsessionen med översättningarna)
-const IAPDIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');
-for (const f of fs.readdirSync(IAPDIR).filter((f) => /^iap-.+\.json$/.test(f))) {
-  const loc = f.slice(4, -5), J = JSON.parse(fs.readFileSync(path.join(IAPDIR, f), 'utf8'));
-  for (const P of PRODUKTER) { const k = P.sku.slice(PFX.length); if (J[k]) P.loc[loc] = J[k]; }
-}
+const LOK = { sv: 'sv', 'en-US': 'en', 'de-DE': 'de', 'fr-FR': 'fr', 'es-ES': 'es', it: 'it', 'pt-BR': 'pt', 'nl-NL': 'nl', da: 'da', no: 'nb', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', ms: 'ms' };
+const TX = Object.fromEntries(Object.entries(LOK).map(([l, k]) => [l, JSON.parse(fs.readFileSync(path.join(HAR, 'texter', k + '.json'), 'utf8')).kop]));
+const PRODUKTER = [['matsack', 'NON_CONSUMABLE', 0.99], ['hjalplada', 'CONSUMABLE', 2.99], ['halkanter', 'NON_CONSUMABLE', 3.99], ['ryggsack', 'NON_CONSUMABLE', 5.99], ['allt', 'NON_CONSUMABLE', 11.99]].map(([k, typ, usd]) => ({ sku: PFX + k, typ, usd, loc: Object.fromEntries(Object.keys(LOK).map((l) => [l, TX[l][k]])) }));
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
   for (const [l, [n, d]] of Object.entries(P.loc)) if (!n || !d || n.length > 30 || d.length > 45) throw new Error(`fel längd (${P.sku} ${l}): "${n}" ${n?.length}/30, "${d}" ${d?.length}/45`);
