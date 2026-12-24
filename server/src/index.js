@@ -12,6 +12,10 @@
 //   POST /tack       {id, kod, guld, klass, namn}                             → {ok}   (oanvänd; + push till långivaren)
 //   POST /tack/hamta {id}                                                     → {guld, fran:[{namn, klass, guld, hjalte, t}]}
 //   POST /bort       {id}                                                     → {ok}   (tar bort allt om installationen)
+//   GET  /rum/<kod>?id=&kant=&reb=   (WebSocket) kompisrummet i Storstaden: rummet heter som ägarens kompiskod, bara ägaren och
+//                    ägarens kompisar släpps in. Meddelandena står vid klassen Rum längst ner.
+//   POST /rum/ropa   {id}                                                     → {ok, antal}   (push till kompisarna: «spela med mig»)
+//   GET  /r/<kod>    landningssida för en inbjudan till rummet
 //   GET  /v/<kod>    landningssida för en delad kompislänk          GET /   → en rad text
 //   GET  /handelse   → {id:'none', start, end}  (ingen händelse i 1.0; HANDELSE_ID/HANDELSE_START/HANDELSE_END slår på en)
 //   POST /test/skicka {nyckel, token} · /test/tillbaka {nyckel, nu, koder:[]}
@@ -75,6 +79,24 @@ const TEXT = {
     tr: (n, k) => { const s = sek(k); return `${n} bugünün siparişini ${s} saniyede tamamladı. Senin deliğin daha hızlı mı?`; },
     id: (n, k) => { const s = sek(k); return `${n} menyelesaikan pesanan hari ini dalam ${s} detik. Bisakah lubangmu lebih cepat?`; },
     ms: (n, k) => { const s = sek(k); return `${n} menyiapkan pesanan hari ini dalam ${s} saat. Bolehkah lubang anda lebih pantas?`; },
+  },
+  // rop från kompisrummet: {namn} väntar i Storstaden
+  rum: {
+    en: (n) => `${n} is waiting for you in the Big City. Come and gobble!`,
+    sv: (n) => `${n} väntar på dig i Storstaden. Kom och ät!`,
+    de: (n) => `${n} wartet in der Großstadt auf dich. Komm und friss mit!`,
+    fr: (n) => `${n} t’attend dans la grande ville. Viens tout avaler !`,
+    es: (n) => `${n} te espera en la gran ciudad. ¡Ven a zampar!`,
+    it: (n) => `${n} ti aspetta nella grande città. Vieni a divorare tutto!`,
+    pt: (n) => `${n} está esperando por você na cidade grande. Venha devorar!`,
+    nl: (n) => `${n} wacht op je in de grote stad. Kom mee schrokken!`,
+    da: (n) => `${n} venter på dig i storbyen. Kom og spis!`,
+    nb: (n) => `${n} venter på deg i storbyen. Kom og spis!`,
+    fi: (n) => `${n} odottaa sinua suurkaupungissa. Tule ahmimaan!`,
+    pl: (n) => `${n} czeka na ciebie w wielkim mieście. Chodź pożerać!`,
+    tr: (n) => `${n} seni büyük şehirde bekliyor. Gel ve yut!`,
+    id: (n) => `${n} menunggumu di kota besar. Ayo melahap!`,
+    ms: (n) => `${n} menunggu anda di bandar besar. Jom ngap!`,
   },
   // tackpush: används inte av Gobble Town
   tack: { en: (n, g) => `${n} says thanks! (${g})` },
@@ -170,8 +192,8 @@ async function apnsJwt(env) {
   jwt = `${h}.${k}.${b64u(sig)}`; jwtT = s;
   return jwt;
 }
-const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack' }; // appen öppnar dagens för allt utom tack
-async function skickaPush(env, token, body, typ) {
+const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack', rum: 'rum' }; // appen öppnar dagens för allt utom tack
+async function skickaPush(env, token, body, typ, extra = {}) {
   if (!env.APNS_KEY) return { status: 0, reason: 'ingen APNS_KEY' };
   try {
     const r = await fetch(`https://api.push.apple.com/3/device/${token}`, {
@@ -180,7 +202,7 @@ async function skickaPush(env, token, body, typ) {
         authorization: `bearer ${await apnsJwt(env)}`, 'apns-topic': env.TOPIC, 'apns-push-type': 'alert', 'apns-priority': '5',
         'apns-expiration': String(Math.floor(Date.now() / 1000) + 6 * 3600), 'apns-collapse-id': typ, 'content-type': 'application/json',
       },
-      body: JSON.stringify({ aps: { alert: { title: TITEL, body }, sound: 'default' }, djup: DJUP[typ] || 'dagens', typ }),
+      body: JSON.stringify({ aps: { alert: { title: TITEL, body }, sound: 'default' }, djup: DJUP[typ] || 'dagens', typ, ...extra }),
     });
     if (r.status === 200) return { status: 200 };
     const f = await r.json().catch(() => ({}));
@@ -194,6 +216,11 @@ const hubOf = (env) => env.HUB.get(env.HUB.idFromName('hub'));
 // kompispush: listan kommer från hubben (som redan bokfört «en per mottagare och dag»)
 async function kompisPush(env, namn, antal, lista) {
   const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, text('van', p.sprak, namn, antal), 'van')));
+  const bort = lista.filter((p, i) => borta(res[i])).map((p) => p.token);
+  if (bort.length) await hubOf(env).glomToken(bort);
+}
+async function rumPush(env, namn, kod, lista) {
+  const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, text('rum', p.sprak, namn), 'rum', { rum: kod })));
   const bort = lista.filter((p, i) => borta(res[i])).map((p) => p.token);
   if (bort.length) await hubOf(env).glomToken(bort);
 }
@@ -211,7 +238,7 @@ async function tillbaka(env, nu, hub = hubOf(env)) {
   if (bort.length) await hub.glomToken(bort);
 }
 
-function landning(kod) {
+function landning(kod, rum = false) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-itunes-app" content="app-id=${APP_ID}"><meta name="robots" content="noindex"><title>Hole Game: Gobble Town</title>
 <style>html,body{height:100%;margin:0}body{background:linear-gradient(180deg,#8fd3f4 0%,#ffe2b8 100%);color:#4a2a4f;font:700 18px/1.45 ui-rounded,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
@@ -219,9 +246,9 @@ main{padding:30px 24px;max-width:340px;background:#fff8ec;border-radius:26px;mar
 .kod{font:800 36px/1 ui-rounded,system-ui,sans-serif;letter-spacing:6px;color:#c2456b;margin:0 0 26px}
 a.knapp{display:block;background:#ff7a59;color:#4a1420;text-decoration:none;font-weight:800;padding:16px 20px;border-radius:18px;margin:0 0 18px;box-shadow:0 5px 0 #c94f34}
 a.lank{color:#6a3f8f;font-size:15px}</style></head><body><main>
-<h1>Hole Game: Gobble Town</h1><p>A friend wants to race you. Add their code, steer your hole through today’s town and see who fills the order fastest!</p>
+<h1>Hole Game: Gobble Town</h1><p>${rum ? 'A friend is waiting for you in the Big City. Open the game, join the match and see who becomes the biggest hole!' : 'A friend wants to race you. Add their code, steer your hole through today’s town and see who fills the order fastest!'}</p>
 <div class="kod">${kod}</div>
-<a class="knapp" href="gobbletown://v/${kod}">Open Gobble Town</a>
+<a class="knapp" href="gobbletown://${rum ? 'r' : 'v'}/${kod}">Open Gobble Town</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
 </main></body></html>`;
 }
@@ -235,10 +262,11 @@ export default {
 
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (sok === '/') return new Response('Hole Game: Gobble Town – Mumsa is hungry.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
-      if (sok.startsWith('/v/')) {
+      if (sok.startsWith('/rum/')) return rumIn(req, env, sok.slice(5), url, nu);
+      if (sok.startsWith('/v/') || sok.startsWith('/r/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
-        return new Response(landning(kod), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+        return new Response(landning(kod, sok[1] === 'r'), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
       }
       if (sok === '/handelse') return svar(handelse(env));
       if (sok === '/vanner') {
@@ -289,6 +317,7 @@ export default {
         tz: d.tz == null ? null : tzRen(d.tz),
         rang: d.rang == null ? null : rangRen(d.rang),
         streak: d.streak == null ? null : heltal(d.streak, 0, 99999),
+        stad: d.stad == null ? null : heltal(d.stad, 0, 999999), // pånyttfödelser × 10 000 + kronor
       };
       // token: utelämnad = oförändrad, null/'' = notiserna avstängda, annars APNs-koden
       if ('token' in d) {
@@ -302,6 +331,13 @@ export default {
       const kod = String(d.kod ?? '').replace(/\D/g, '');
       if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
       return svar(sok === '/van' ? await hub.van(id, kod, nu) : await hub.vanBort(id, kod, nu));
+    }
+    if (sok === '/rum/ropa') {
+      const r = await hub.ropa(id, nu);
+      if (!r.ok) return svar(r);
+      if (test && d.torr) return svar({ ok: true, push: r.push.map((x) => ({ kod: x.kod, text: text('rum', x.sprak, r.namn) })) });
+      if (r.push.length) ctx.waitUntil(rumPush(env, r.namn, r.kod, r.push));
+      return svar({ ok: true, antal: r.push.length });
     }
     if (sok === '/dag') {
       const dag = String(d.dag || '');
@@ -349,6 +385,8 @@ export default {
 export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
+    // samma klass har två roller (kontot har slut på gratis objekttyper): objektet «hub» är registret, alla andra är kompisrum
+    if (!ctx.id.equals(env.HUB.idFromName('hub'))) { this.rummet = new Rum(ctx, env); return; }
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS spelare (id TEXT PRIMARY KEY, kod TEXT NOT NULL UNIQUE, namn TEXT NOT NULL, sprak TEXT NOT NULL, tz TEXT NOT NULL,
         token TEXT, rang, streak INTEGER NOT NULL DEFAULT 0, sedd INTEGER NOT NULL, dag TEXT, stjarnor INTEGER, tips INTEGER, ledtradar INTEGER, dag_t INTEGER,
@@ -359,7 +397,14 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS tack (nr INTEGER PRIMARY KEY AUTOINCREMENT, till TEXT NOT NULL, fran TEXT NOT NULL, namn TEXT NOT NULL,
         klass TEXT NOT NULL, hjalte TEXT, guld INTEGER NOT NULL, t INTEGER NOT NULL, hamtad INTEGER NOT NULL DEFAULT 0);
       CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);`);
+    // Storstaden (dec 2026): stad = pånyttfödelser × 10 000 + kronor, rum_t = kompisrummet öppet sedan, rpush = senaste ropet till spelaren
+    const har = new Set(this.rader('PRAGMA table_info(spelare)').map((k) => k.name));
+    for (const k of ['stad', 'rum_t', 'rpush']) if (!har.has(k)) this.sql.exec(`ALTER TABLE spelare ADD COLUMN ${k} INTEGER`);
   }
+  fetch(req) { return this.rummet ? this.rummet.fetch(req) : new Response('Not found\n', { status: 404 }); }
+  webSocketMessage(w, m) { return this.rummet?.webSocketMessage(w, m); }
+  webSocketClose(w, kod) { return this.rummet?.webSocketClose(w, kod); }
+  webSocketError(w) { return this.rummet?.webSocketError(w); }
   rader(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   rad(q, ...a) { return this.rader(q, ...a)[0] || null; }
   // larmet ersätter cron: väcks varje timme så länge det finns spelare (sätts av /reg)
@@ -396,9 +441,9 @@ export class Hub extends DurableObject {
         id, r.kod, p.namn || 'Athlete', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
     } else {
       const ny = (v, gammal) => v != null && String(v) !== String(gammal ?? '');
-      if (ny(p.namn, r.namn) || ny(p.sprak, r.sprak) || ny(p.tz, r.tz) || ny(p.rang, r.rang) || ny(p.streak, r.streak) || r.tb || nu - r.sedd > SEDD) {
+      if (ny(p.namn, r.namn) || ny(p.sprak, r.sprak) || ny(p.tz, r.tz) || ny(p.rang, r.rang) || ny(p.streak, r.streak) || ny(p.stad, r.stad) || r.tb || nu - r.sedd > SEDD) {
         this.sql.exec(`UPDATE spelare SET namn = COALESCE(?, namn), sprak = COALESCE(?, sprak), tz = COALESCE(?, tz), rang = COALESCE(?, rang),
-          streak = COALESCE(?, streak), sedd = ?, tb = 0, tb_t = NULL WHERE id = ?`, p.namn, p.sprak, p.tz, p.rang, p.streak, nu, id);
+          streak = COALESCE(?, streak), stad = COALESCE(?, stad), sedd = ?, tb = 0, tb_t = NULL WHERE id = ?`, p.namn, p.sprak, p.tz, p.rang, p.streak, p.stad ?? null, nu, id);
       }
     }
     if (p.token !== undefined && (p.token || null) !== (r.token ?? null)) {
@@ -410,11 +455,11 @@ export class Hub extends DurableObject {
   }
   antal(kod) { return this.rad('SELECT COUNT(*) AS n FROM vanner WHERE a = ?', kod).n; }
   lista(kod, dag, nu) {
-    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.lan_namn, s.lan_klass, s.lan_niva
+    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.stad, s.rum_t, s.lan_namn, s.lan_klass, s.lan_niva
       FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ? ORDER BY v.t`, kod).map((s) => ({
       kod: s.kod, namn: s.namn, rang: s.rang ?? null, streak: s.streak,
       idag: s.dag && s.dag === dag ? { stjarnor: s.stjarnor, tips: s.tips, ledtradar: s.ledtradar, t: s.dag_t } : null,
-      inne: nu - s.sedd < INNE,
+      inne: nu - s.sedd < INNE, stad: s.stad || 0, rum: !!s.rum_t && nu - s.rum_t < 20 * MIN,
       lanad: s.lan_klass ? { namn: s.lan_namn, klass: s.lan_klass, niva: s.lan_niva } : null,
     }));
   }
@@ -439,6 +484,26 @@ export class Hub extends DurableObject {
     if (!jag) return { ok: false, fel: 'id' };
     this.sql.exec('DELETE FROM vanner WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', jag.kod, kod, kod, jag.kod);
     return { ok: true };
+  }
+  // ---- kompisrummet: får den här spelaren gå in, är rummet öppet, och ropet till kompisarna ----
+  rumLov(id, kod, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (kod !== jag.kod && !this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: 'van' };
+    return { ok: true, kod: jag.kod, namn: jag.namn };
+  }
+  rumLage(kod, uppe) { this.sql.exec('UPDATE spelare SET rum_t = ? WHERE kod = ?', uppe ? Date.now() : null, kod); }
+  // högst ett rop per mottagare och halvtimme, aldrig under tysta timmar
+  ropa(id, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    const push = [];
+    for (const f of this.rader('SELECT s.id, s.kod, s.token, s.sprak, s.tz, s.rpush FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ? AND s.token IS NOT NULL', jag.kod)) {
+      if (tyst(nu, f.tz) || (f.rpush && nu - f.rpush < 30 * MIN)) continue;
+      this.sql.exec('UPDATE spelare SET rpush = ? WHERE id = ?', nu, f.id);
+      push.push({ kod: f.kod, token: f.token, sprak: f.sprak });
+    }
+    return { ok: true, kod: jag.kod, namn: jag.namn, push };
   }
   // dagens resultat: poängen (stjarnor) höjs men sänks aldrig samma dag.
   // Kompispushen går första gången i dag som beställningen klaras.
@@ -528,4 +593,60 @@ export class Hub extends DurableObject {
       .slice(0, PER_VARV);
   }
   tbKlart(lista, nu) { for (const p of lista) this.sql.exec('UPDATE spelare SET tb = ?, tb_t = ? WHERE kod = ?', p.steg, nu, p.kod); }
+}
+
+// ---------- Kompisrummet i Storstaden ----------
+// Ett objekt av klassen Hub per rum (namnet = «rum:» + ägarens kompiskod). Allt läge ligger i anslutningarnas bilagor, så rummet kan sova mellan
+// meddelandena och skriver aldrig i någon databas. Lägena under matchen (en JSON-lista) skickas vidare orörda, 6 gånger i sekunden per spelare.
+// Till servern:  {t:'del', d} · {t:'start'} (bara ägaren) · [läge, …] · {t:'at', v, s} · {t:'gomd', v:0|1} · {t:'slut'}
+// Från servern:  {t:'rum', sp:[{namn, kant, reb, kod}], du, agare, del, pagar} · {t:'start', fro, d, sp:[{slot, namn, kant}], du, vard}
+//                {t:'at', v, s} (hål s åt hål v; servern godtar en gång per 4 s) · {t:'vard', vard, bort} · {t:'fel', fel}
+const RUM_MAX = 8, MATCH = 150e3 + 11e3;
+const fel = (f) => { const p = new WebSocketPair(); p[1].accept(); p[1].send(JSON.stringify({ t: 'fel', fel: f })); p[1].close(1000, f); return new Response(null, { status: 101, webSocket: p[0] }); };
+async function rumIn(req, env, kod, url, nu) {
+  if (req.headers.get('upgrade') !== 'websocket') return new Response('WebSocket\n', { status: 426 });
+  const id = url.searchParams.get('id') || '';
+  if (!KOD_RE.test(kod) || !ID_RE.test(id)) return fel('kod');
+  const r = await hubOf(env).rumLov(id, kod, nu);
+  if (!r.ok) return fel(r.fel);
+  const kant = String(url.searchParams.get('kant') || ''), u = new URL('https://rum/');
+  u.search = new URLSearchParams({ rum: kod, kod: r.kod, namn: r.namn, kant: /^[a-z]{2,12}$/.test(kant) ? kant : 'jord', reb: heltal(url.searchParams.get('reb'), 0, 99) }).toString();
+  return env.HUB.get(env.HUB.idFromName('rum:' + kod)).fetch(new Request(u, { headers: req.headers }));
+}
+class Rum {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.at = new Map(); }
+  alla() { return this.ctx.getWebSockets().map((w) => ({ w, a: w.deserializeAttachment() })).filter((x) => x.a && !x.a.borta && x.w.readyState === 1).sort((p, q) => p.a.ord - q.a.ord); }
+  satt(x, o) { Object.assign(x.a, o); x.w.serializeAttachment(x.a); }
+  skicka(x, o) { try { x.w.send(typeof o === 'string' ? o : JSON.stringify(o)); } catch { /* stängd */ } }
+  imatch(l, nu = Date.now()) { return l.filter((x) => x.a.slot >= 0 && x.a.slutT > nu); }
+  agare(l) { return Math.max(0, l.findIndex((x) => x.a.kod === x.a.rum)); }
+  rum() { const l = this.alla(), ag = this.agare(l), sp = l.map(({ a }) => ({ namn: a.namn, kant: a.kant, reb: a.reb, kod: a.kod })), pagar = this.imatch(l).length > 0; l.forEach((x, du) => this.skicka(x, { t: 'rum', sp, du, agare: ag, del: l[ag].a.del || 0, pagar })); }
+  async fetch(req) {
+    const q = new URL(req.url).searchParams, l = this.alla(), kod = q.get('kod');
+    for (const x of l) if (x.a.kod === kod) { this.satt(x, { borta: 1 }); try { x.w.close(1000, 'ny'); } catch { /* redan stängd */ } this.gick(x.a); } // samma spelare igen: den gamla anslutningen lämnar
+    if (this.alla().length >= RUM_MAX) return fel('full');
+    const p = new WebSocketPair(); this.ctx.acceptWebSocket(p[1]);
+    p[1].serializeAttachment({ rum: q.get('rum'), kod, namn: q.get('namn'), kant: q.get('kant'), reb: +q.get('reb') || 0, ord: 1 + Math.max(0, ...l.map((x) => x.a.ord)), slot: -1, slutT: 0, vard: 0, del: 0, gomd: 0 });
+    this.rum(); await this.lage(q.get('rum'), true);
+    return new Response(null, { status: 101, webSocket: p[0] });
+  }
+  async lage(kod, uppe) { try { await hubOf(this.env).rumLage(kod, uppe); } catch { /* bara listan hos kompisarna */ } }
+  async webSocketMessage(w, m) {
+    if (typeof m !== 'string' || m.length > 9000) return; const l = this.alla(), jag = l.find((x) => x.w === w), nu = Date.now(); if (!jag) return;
+    if (m[0] === '[') { if (jag.a.slutT > nu) for (const x of this.imatch(l, nu)) if (x.w !== w) this.skicka(x, m); return; }
+    let d; try { d = JSON.parse(m); } catch { return; }
+    if (d.t === 'at') { if (jag.a.slutT <= nu || !Number.isInteger(d.v) || !Number.isInteger(d.s) || d.v === d.s || nu - (this.at.get(d.v) || 0) < 4000 || nu - (this.at.get(d.s) || 0) < 1500) return; this.at.set(d.v, nu); for (const x of this.imatch(l, nu)) this.skicka(x, { t: 'at', v: d.v, s: d.s }); return; }
+    if (d.t === 'slut') { this.satt(jag, { slot: -1, slutT: 0, vard: 0 }); this.rum(); return; }
+    if (d.t === 'gomd') { this.satt(jag, { gomd: d.v ? 1 : 0 }); if (d.v && jag.a.vard) this.nyVard(l, jag, -1); return; }
+    if (l[this.agare(l)].w !== w || this.imatch(l, nu).length) return;
+    if (d.t === 'del') { this.satt(jag, { del: heltal(d.d, 0, 5) }); this.rum(); return; }
+    if (d.t === 'start') {
+      const b = new Uint32Array(1); crypto.getRandomValues(b); this.at.clear(); const slutT = nu + MATCH, sp = l.map((x, slot) => ({ slot, namn: x.a.namn, kant: x.a.kant })), agSlot = l.indexOf(jag);
+      l.forEach((x, slot) => { this.satt(x, { slot, slutT, vard: x === jag ? 1 : 0, gomd: 0 }); this.skicka(x, { t: 'start', fro: 1 + b[0] % 900000, d: jag.a.del || 0, sp, du: slot, vard: agSlot }); }); await this.lage(jag.a.rum, true);
+    }
+  }
+  nyVard(l, fran, bort) { const m = this.imatch(l).filter((x) => x !== fran && x.a.slot !== bort); let v = m.find((x) => x.a.vard && !x.a.gomd); if (!v) { v = m.find((x) => !x.a.gomd) || (bort >= 0 ? m[0] : null); if (!v) return; if (fran) this.satt(fran, { vard: 0 }); for (const x of m) if (x.a.vard && x !== v) this.satt(x, { vard: 0 }); this.satt(v, { vard: 1 }); } for (const x of this.imatch(l)) if (x.a.slot !== bort) this.skicka(x, { t: 'vard', vard: v.a.slot, bort }); }
+  gick(a) { const l = this.alla(); if (a.slot >= 0 && a.slutT > Date.now()) this.nyVard(l, null, a.slot); if (l.length) this.rum(); return l.length; }
+  async webSocketClose(w, kod) { const a = w.deserializeAttachment(); try { w.close(kod === 1005 || kod === 1006 ? 1000 : kod); } catch { /* redan stängd */ } if (!a || a.borta) return; w.serializeAttachment({ ...a, borta: 1 }); if (!this.gick(a)) await this.lage(a.rum, false); }
+  async webSocketError(w) { await this.webSocketClose(w, 1000); }
 }

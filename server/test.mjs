@@ -205,6 +205,31 @@ try {
   const a = (await post('/test/skicka', { nyckel, token: tok() })).apple || {};
   check(a.status === 400 && a.reason === 'BadDeviceToken', `Apple godtar nyckeln och JWT:n (svar ${a.status} ${a.reason})`);
 
+  // ---- kompisrummet i Storstaden ----
+  const WS = URL_.replace(/^http/, 'ws'), paus = (ms) => new Promise((r) => setTimeout(r, ms));
+  const inn = (x, kod, kant = 'jord') => new Promise((klar) => { const w = new WebSocket(`${WS}/rum/${kod}?id=${x.id}&kant=${kant}&reb=2`), k = { w, l: [], sista: (t) => k.l.filter((m) => m.t === t).pop(), skicka: (o) => w.send(JSON.stringify(o)) }; w.onmessage = (e) => { const d = JSON.parse(e.data); k.l.push(Array.isArray(d) ? { t: 'lage', d } : d); if (k.l.length === 1) klar(k); }; w.onerror = () => klar(k); });
+  const RA = await ny('Mole One', 'sv', TZ_DAG), RB = await ny('Mole Two', 'en', TZ_DAG, tok()), RC = await ny('Mole Three', 'en', TZ_DAG), RX = await ny('Stranger', 'en', TZ_DAG);
+  await post('/van', { id: RA.id, kod: RB.kod }); await post('/van', { id: RC.id, kod: RA.kod });
+  const wa = await inn(RA, RA.kod, 'kakel');
+  check(wa.sista('rum')?.sp.length === 1 && wa.sista('rum').agare === 0 && wa.sista('rum').sp[0].namn === 'Mole One', 'rummet: ägaren kommer in i sitt eget rum');
+  await paus(400); check((await get(`/vanner?id=${RB.id}`)).vanner.find((x) => x.kod === RA.kod)?.rum === true, 'kompisen ser att rummet är öppet');
+  const wx = await inn(RX, RA.kod); check(wx.sista('fel')?.fel === 'van', 'en främling släpps inte in');
+  const wb = await inn(RB, RA.kod, '<b>'), wc = await inn(RC, RA.kod); await paus(300);
+  check(wa.sista('rum').sp.length === 3 && wb.sista('rum').du === 1 && wc.sista('rum').du === 2 && wa.sista('rum').sp[1].kant === 'jord', 'två kompisar går med, trasig kant tvättas');
+  wb.skicka({ t: 'start' }); wa.skicka({ t: 'del', d: 2 }); await paus(300); check(!wb.sista('start') && wc.sista('rum').del === 2, 'bara ägaren väljer stadsdel och startar');
+  wa.skicka({ t: 'start' }); await paus(400); const sa = wa.sista('start'), sb = wb.sista('start');
+  check(sa && sb && sa.fro === sb.fro && sa.d === 2 && sa.sp.length === 3 && sa.vard === 0 && sb.du === 1, 'starten: samma stad för alla och en plats var');
+  wb.w.send(JSON.stringify([[1, 5, 5, 0, 0, 40, 1]])); await paus(300); check(wa.sista('lage')?.d[0][1] === 5 && !wb.sista('lage'), 'lägen går vidare till de andra');
+  wa.skicka({ t: 'at', v: 1, s: 0 }); wa.skicka({ t: 'at', v: 1, s: 0 }); wb.skicka({ t: 'at', v: 0, s: 1 }); await paus(300); check([wa, wb, wc].every((k) => k.l.filter((m) => m.t === 'at').length === 1), 'ett hål äts bara en gång, och bara åt ett håll');
+  wa.skicka({ t: 'gomd', v: 1 }); await paus(300); check(wb.sista('vard')?.vard === 1 && wb.sista('vard').bort === -1, 'värden lägger bort telefonen: nästa tar över bottarna');
+  wb.w.close(); await paus(500); check(wc.sista('vard')?.bort === 1 && wc.sista('vard').vard === 2, 'den som lämnar blir en bott och en ny värd utses');
+  wc.skicka({ t: 'slut' }); wa.skicka({ t: 'slut' }); await paus(300); check(wa.sista('rum').pagar === false && wa.sista('rum').sp.length === 2, 'efter matchen är rummet redo igen');
+  const rop = await post('/rum/ropa', { nyckel, torr: true, id: RA.id }); check(rop.push?.length === 1 && rop.push[0].kod === RB.kod && rop.push[0].text === 'Mole One is waiting for you in the Big City. Come and gobble!', `ropet når kompisen med pushkod («${rop.push?.[0]?.text}»)`);
+  check((await post('/rum/ropa', { nyckel, torr: true, id: RA.id })).push?.length === 0, '… men inte igen inom en halvtimme');
+  wa.w.close(); wc.w.close(); await paus(700); check((await get(`/vanner?id=${RB.id}`)).vanner.find((x) => x.kod === RA.kod)?.rum === false, 'tomt rum: kompisen ser att det är stängt');
+  await post('/reg', { id: RA.id, stad: 20035 }); check((await get(`/vanner?id=${RB.id}`)).vanner.find((x) => x.kod === RA.kod)?.stad === 20035, 'pånyttfödelser och kronor syns hos kompisen');
+  const lr = await fetch(`${URL_}/r/${RA.kod}`), lrt = await lr.text(); check(lr.status === 200 && lrt.includes(`gobbletown://r/${RA.kod}`), 'GET /r/<kod>: inbjudan till rummet');
+
   // ---- landningssidan och CORS ----
   const ls = await fetch(`${URL_}/v/${A.kod}`), html = await ls.text();
   check(ls.status === 200 && html.includes(`gobbletown://v/${A.kod}`) && html.includes('Open Gobble Town') && html.includes('https://apps.apple.com/app/id6851404605'), 'GET /v/<kod>: landningssida med knappen och App Store-länken');

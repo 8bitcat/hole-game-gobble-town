@@ -5,6 +5,9 @@ import { Kropp, Fysik } from './fysik.js';
 import { STAD, REB } from './balans.js';
 import { Hal, flytta, sjunk, sjunkSteg, tank } from './hal.js';
 import { slump } from './banor.js';
+// bottarna i en match, lika på alla telefoner: samma frö ger samma namn, kanter och skicklighet
+const A = 'Hungry Speedy Lucky Muddy Sunny Sneaky Happy Mighty Sleepy Bouncy Golden Tiny'.split(' '), O = 'Mole Badger Carrot Apple Pumpkin Teapot Barrel Muffin Turnip Acorn Shovel Lantern'.split(' ');
+export function botar(fro, del, n, { reb = 0, latt = 1, kanter = ['jord'], fran = 1, upptagna = [] } = {}) { const r = slump(fro * 13 + 5), [lo, hi] = STAD.delar[del].botar, ut = [], namn = new Set(upptagna); for (let i = 0; i < n; i++) { let x; do x = A[Math.floor(r() * 12)] + ' ' + O[Math.floor(r() * 12)]; while (namn.has(x)); namn.add(x); ut.push({ slot: fran + i, namn: x, kant: kanter[Math.floor(r() * kanter.length)], typ: 'bott', skicklig: Math.min(1, (n > 1 ? lo + (hi - lo) * i / (n - 1) : hi) * latt + reb * STAD.varre) }); } return ut; }
 export class Match {
   // spelare: [{ slot, namn, kant, typ: 'jag'|'bott'|'fjarr', skicklig }]; reb = antal pånyttfödelser (bara mot bottar)
   constructor(stad, spelare, { vid = () => {}, nat = null, vard = true, reb = 0, tid = STAD.tid } = {}) {

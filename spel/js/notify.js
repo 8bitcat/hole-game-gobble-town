@@ -37,14 +37,14 @@ export function vaxla(pa) { if (pa && !M.fragad) { fragaApple(); return; } M.av 
 const GLES = 6e5; let sist = { id: '', reg: '', t: 0, fel: 0 }, sistDag = { dag: '', n: 0, t: 0 }, gomd = 0, reg = false;
 export const raknare = { reg: 0, dag: 0 };
 export function sagTill(genast) {
-  const j = jag(), nu = Date.now(), R = { namn: j.namn, sprak: LANG, token: M.token && !M.av ? M.token : null, rang: j.rang | 0, streak: j.svit | 0 }, id = JSON.stringify([R.namn, R.sprak, R.token]), hel = JSON.stringify(R);
+  const j = jag(), nu = Date.now(), R = { namn: j.namn, sprak: LANG, token: M.token && !M.av ? M.token : null, rang: j.rang | 0, streak: j.svit | 0, stad: j.stad | 0 }, id = JSON.stringify([R.namn, R.sprak, R.token]), hel = JSON.stringify(R);
   const dagen = () => { if (!(j.idag > 0)) return; const d = new Date(), dag = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); if (dag === sistDag.dag && (j.idag === sistDag.n || !(genast || nu - sistDag.t > GLES))) return; sistDag = { dag, n: j.idag, t: nu }; raknare.dag++; vanner.rapportera({ dag, stjarnor: Math.min(9999, j.idag | 0), streak: j.svit | 0, rang: j.rang | 0 }); };
   if (reg || nu - sist.fel < GLES || (id === sist.id && (hel === sist.reg || nu - sist.t < GLES))) { dagen(); return; }
   reg = true; raknare.reg++; vanner.reg(R).then((r) => { if (r) sist = { id, reg: hel, t: Date.now(), fel: 0 }; else sist.fel = Date.now(); }).finally(() => { reg = false; dagen(); });
 }
 export function startaNotiser(o) {
   lage = o.lage; jag = o.jag; M.timme = new Date().getHours(); spara();
-  const oppnad = () => { stat('notis_oppnad'); o.oppnad?.(); };
+  const oppnad = (h) => { stat('notis_oppnad'); o.oppnad?.(h?.notification?.data || {}); };
   lokal()?.addListener?.('localNotificationActionPerformed', oppnad);
   const p = push(); if (p?.addListener) { p.addListener('registration', (k) => { if (k?.value) { M.token = k.value; spara(); sagTill(); } }); p.addListener('pushNotificationActionPerformed', oppnad); if (notiserPa()) anmalPush(); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { gomd = Date.now(); lagg(); sagTill(true); } else { if (Date.now() - gomd > 18e5) sist.id = ''; stada(); sagTill(); } });

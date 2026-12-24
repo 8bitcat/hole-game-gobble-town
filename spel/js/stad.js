@@ -53,7 +53,7 @@ export function ritaStad(del, fro) {
     if (r() < .72) bil(del > 1 && r() < .22 ? 'buss' : ta(['taxi', 'stadsbil']), -5 + r() * 3, 1); if (r() < .6) bil(ta(['stadsbil', 'taxi']), 2.4 + r() * 3, -1);
     if (r() < .5) for (let k = 0, n = 3 + Math.floor(r() * 3); k < n; k++) { const [x, z] = P(-1.4 + k * .75, r() < .5 ? .1 : -.1); lagg('kon', x, z); }
   }
-  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = -B + GATA / 2 + i * RUTA, z = -B + GATA / 2 + j * RUTA; if (i < N && j < N) lagg('lyktstolpe', x + 2.55, z + 2.55, 1); if (i && j) lagg(r() < .5 ? 'brandpost' : 'skrap', x - 2.6, z - 2.6); }
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = -B + GATA / 2 + i * RUTA, z = -B + GATA / 2 + j * RUTA; if (i < N && j < N) lagg('lyktstolpe', x + 2.55, z + 2.55, 1); if (i && j) lagg(r() < .5 ? 'brandpost' : 'skrap', x - 2.6, z - 2.6); const sm = ta(['kon', 'boll', 'apple', 'skrap']), a = r() < .5; for (const [u, v] of [[1.5, 1.5], [-1.5, 1.5], [1.5, -1.5], [-1.5, -1.5]]) lagg('kon', x + u, z + v); for (const u of [-4.6, -3.9, -3.2, 3.2, 3.9, 4.6]) if (Math.max(Math.abs(a ? x + u : x), Math.abs(a ? z : z + u)) < B - 1) lagg(PRYLAR[sm].k > 1 ? 'apple' : sm, a ? x + u : x, a ? z : z + u); }   // mat vid varje startplats
   // startplatser: korsningarna, de i mitten först borta från varandra
   const starter = []; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) starter.push([-B + GATA / 2 + i * RUTA, -B + GATA / 2 + j * RUTA]);
   return { varld: 'stad', del, fro, w: 0, B, N, saker, kvarter, starter, sten: [], vand: new Set(), x: 0, z: 0, mal: [], start: 1 };
