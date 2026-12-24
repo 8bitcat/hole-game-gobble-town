@@ -28,7 +28,7 @@ class Spel {
     document.addEventListener('visibilitychange', () => { this.rum?.skicka({ t: 'gomd', v: document.hidden ? 1 : 0 }); if (document.hidden) { this.gomd = Date.now(); F.spara(); if (this.lage === 'runda' && this.R && !this.R.slut && this.R.gang && !this.ui.iRuta) this.k_paus(); } else if (this.gomd && Date.now() - this.gomd > 18e5) { this.nySession(); if (this.lage === 'hem') this.valkommen(); } }); addEventListener('pagehide', () => F.spara());
     this.forladda(); this.styrning(); const vack = () => vackLjud(); addEventListener('pointerdown', vack); addEventListener('touchend', vack); startaUppdatering();
     let f = performance.now(); const varv = (nu) => { requestAnimationFrame(varv); const dt = Math.min(.05, (nu - f) / 1000); f = nu; this.t += dt; this.steg(dt); }; this.varv = varv;
-    if (!S.bana && !S.sett.guide) this.startaRunda('bana', 1, true); else { this.visaHem(true); } requestAnimationFrame(varv); setTimeout(() => $('tona').classList.add('bort'), 350); if (this.lage === 'hem') setTimeout(() => this.valkommen(), 700);
+    if (S.bana > 1) S.sett.guide = 1; if (!S.bana && !S.sett.guide) this.startaRunda('bana', 1, true); else { this.visaHem(true); if (!S.sett.guide) this.guide = new Guide(this, F.delAntal() ? 'spela' : 'bygg'); } requestAnimationFrame(varv); setTimeout(() => $('tona').classList.add('bort'), 350); if (this.lage === 'hem') setTimeout(() => this.valkommen(), 700);
   }
   nySession() { const S = F.S, forsta = S.pass === 0; this.gratis = F.startaPass(); this.brister = 0; this.pMynt = S.mynt; stat8('start', STATS_APP, { version: VERSION, befintlig: this.gammal && !forsta && S.forst < Date.now() - 864e5 }); F.spara(); }
   // ---------- varje bildruta ----------
@@ -59,12 +59,12 @@ class Spel {
     }
   }
   k_bygg(_, e) {
-    const d = F.nastaDel(); if (!d || this.bygger) return; if (this.guide?.igang && F.S.mynt < d.pris) F.S.mynt = d.pris; if (F.S.mynt < d.pris) return this.brist(d.pris - F.S.mynt, 'bygge');
+    const d = F.nastaDel(); if (!d || this.bygger) return; if (this.guide?.igang && F.S.bana <= 1 && F.S.mynt < d.pris) F.S.mynt = d.pris; if (F.S.mynt < d.pris) return this.brist(d.pris - F.S.mynt, 'bygge');
     this.bygger = 1; const f = F.S.mynt, r = e.getBoundingClientRect(), op = d.rum < 5 && F.varldOppen(d.rum + 1); F.kopDel(d.rum, d.del); F.spara(); stat('bygge', { rum: d.rum, del: d.del, steg: d.steg + 1 }); this.grotta.till(d.rum); $('hem').classList.add('undan'); const c = this.grotta.mitt(d.rum, d.del); void f;
     setTimeout(() => { const p = this.grotta.skarm(c.x, c.y, c.z); this.ui.flyg('mynt', r.left + r.width / 2, r.top, { getBoundingClientRect: () => ({ left: p.x - 10, top: p.y - 10, width: 20, height: 20 }) }, 6); }, 120);
     setTimeout(() => { this.grotta.bygger(d.rum, d.del, d.steg); this.grotta.synka(null); ljud('bygg'); setTimeout(() => ljud(d.steg ? 'stjarna' : 'mums', .8), 300); skaka(18); }, 640);
     setTimeout(async () => { this.bygger = 0; const klart = d.steg ? F.rumGuld(d.rum) : F.rumKlart(d.rum); if (klart) { ljud('fanfar'); this.jubel(); await this.ui.visa(`${bild('mumsa-jubla', 'mumsa')}<h2>${t('z.rumklart', t('r.' + d.rum))}</h2>${d.steg ? `<p>${t('z.guld')}</p>` : ''}${this.nastaMal()}${kn(t('p.fortsatt'), 'rut', { c: 'gron stor bred' })}`, { kryss: false }); }
-      if (!op && d.rum < 5 && F.varldOppen(d.rum + 1)) { await this.oppna(d.rum + 1); return; } $('hem').classList.remove('undan'); this.ui.hem(); this.grotta.synka(F.nastaDel()); const nn = F.nastaDel(); if (nn && nn.rum !== this.grotta.rum) this.grotta.till(nn.rum); if (this.guide?.igang) this.guide.till('spela'); }, 1950);
+      if (!op && d.rum < 5 && F.varldOppen(d.rum + 1)) { await this.oppna(d.rum + 1); if (this.lage === 'hem') this.guide?.till('spela'); return; } $('hem').classList.remove('undan'); this.ui.hem(); this.grotta.synka(F.nastaDel()); const nn = F.nastaDel(); if (nn && nn.rum !== this.grotta.rum) this.grotta.till(nn.rum); if (this.guide?.igang) this.guide.till('spela'); }, 1950);
   }
   // ett nytt rum: jorden rasar och nästa värld öppnas
   async oppna(r) { $('hem').classList.add('undan'); this.grotta.oppnar(r); ljud('skrammel'); setTimeout(() => { ljud('fanfar'); skaka(25); this.grotta.synka(F.nastaDel()); }, 750); stat('varld_oppnad', { n: r + 1 }); await vanta(2000); this.jubel(); const v = await this.ui.visa(`${bild('v' + r, 'stb')}<h2>${t('s.nyvarld', t('v.' + r))}</h2><p>${t('z.rumt')}</p>${kn(`${t('h.spela')} · ${t('h.bana', F.nasta())}`, 'rut', { d: 'spela', c: 'gron stor bred' })}`, { ljudet: 'gava' }); $('hem').classList.remove('undan'); this.ui.hem(); if (v === 'spela') this.k_spela(); }
@@ -82,7 +82,7 @@ class Spel {
   // ---------- en runda ----------
   k_spela() { const n = F.nasta(); if (!F.banaOppen(n)) { const w = varldFor(n); if (this.lage === 'hem') { if (!F.rumKlart(w - 1)) { this.ui.stang(); const k = Array.from({ length: 8 }, (_, d) => F.delSteg(w - 1, d)).filter((x) => !x).length; this.ui.besked('v' + w, k > 1 ? t('h.rumkvar', k, t('v.' + w)) : t('h.rumkvar1', t('v.' + w))); studs($('n-bygg')); ljud('oj', .5); } else this.ui.ark('banor'); } else this.visaHem(); return; } this.startaRunda('bana', n); }
   k_bana(d) { if (F.banaOppen(+d)) this.startaRunda('bana', +d); } k_dagens() { this.startaRunda('dagens'); } k_vecka() { this.startaRunda('vecka', F.S.vecka.klara); }
-  k_guideom() { this.ui.stang(); F.S.sett.guide = 0; this.startaRunda('bana', 1); setTimeout(() => {}, 0); }
+  k_guideom() { if (this.guide) { this.guide.igang = false; this.guide.klar(); } this.ui.stang(); F.S.sett.guide = 0; this.startaRunda('bana', 1); setTimeout(() => {}, 0); }
   startaRunda(slag, n, direkt) {
     if (this.ui.oppet) { this.ui.oppet = null; $('ark').classList.add('bort'); setTimeout(() => { $('ark').className = ''; $('ark').innerHTML = ''; }, 200); }
     const S = F.S, gor = () => {

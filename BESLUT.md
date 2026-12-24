@@ -66,3 +66,10 @@ Carl: «efter några banor möta på andra hål (bottar och att man ska kunna sp
 - **Inget nytt köp** och inga nya ljud. Staden återanvänder de ljud som redan finns i spelet.
 - **Servern:** gratisnivån rymmer 100 namnrymder och är full. Rummen körs därför i den klass som redan finns, utan ny kostnad.
 - **Mynten i staden** motsvarar ungefär en vanlig bana per match, så staden är inte en genväg förbi banorna.
+
+## Guiden rättad (24 dec, köpkollens fynd G1–G4)
+- **G1:** hemskärmen låste sig när guiden spelades om med allt byggt. Bygg-steget hoppas nu över när det inte går att bygga, och guiden släpper alla tryck när knappen den pekar på saknas. En gammal sparfil som fastnat blir hel vid nästa start.
+- **G2:** guiden göms när en ruta eller meny är öppen.
+- **G3:** stängs appen efter bana 1 fortsätter guiden på Bygg, eller på Spela om något redan är byggt.
+- **G4:** mynten skjuts bara till i första passet. Långa ensamma ord krymps i stället för att brytas. Notiser heter «Alerty» på polska.
+- Prov: `node tools/guidestor.cjs` (även `WEBKIT=1 W=375 H=667`) ska svara ALLT OK före varje bygge.
