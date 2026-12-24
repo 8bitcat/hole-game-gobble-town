@@ -104,5 +104,6 @@ export const REB = {
   mynt: (n) => .1 * Math.min(n, 10),                                    // +10 % mynt i staden per gång
 };
 // ----- rivalerna på de vanliga banorna -----
-export const RIVAL = { fran: 7, var: 4, tva: 43, tapp: 4, vinst: 5, bort: 6 };   // var fjärde bana från bana 7; uppäten = −4 s, äta = +5 s
+// var fjärde bana från bana 7; uppäten = −4 s, äta = +5 s; lugn = fred i början; andel = så stor del av sakerna får rivalerna ta; fart = jämfört med ett hål utan uppgraderingar
+export const RIVAL = { fran: 7, var: 4, tva: 43, tapp: 4, vinst: 5, bort: 6, lugn: 8, andel: .14, skicklig: [.3, .65], fart: .72, vaxt: 2.2, tugg: .5 };
 export const rivaler = (n) => (n >= RIVAL.fran && n % RIVAL.var === 3 ? (n >= RIVAL.tva && n % 8 === 3 ? 2 : 1) : 0);

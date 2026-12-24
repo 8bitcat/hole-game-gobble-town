@@ -50,7 +50,7 @@ class Spel {
   }
   async byt(fn) { const T = $('tona'); T.className = 'kort'; await vanta(this.lage ? 230 : 0); fn(); await vanta(60); T.classList.add('bort'); }
   // ---------- hemma ----------
-  visaHem(direkt, rum) { const gor = () => { if (this.lage === 'runda') this.varld.rensa(); this.lamnaStaden(); this.R = null; this.lage = 'hem'; K.remove('runda'); K.add('hemma'); const d = F.nastaDel(); this.grotta.synka(d); this.grotta.under = -.13; this.grotta.till(rum ?? d?.rum ?? Math.min(5, Math.floor(F.S.bana / 20)), true); this.grotta.visa(); this.ui.hem(); musik('grotta'); musikOppen(1); }; if (direkt) { gor(); return Promise.resolve(); } return this.byt(gor); }
+  visaHem(direkt, rum) { const gor = () => { if (this.lage === 'runda') this.varld.rensa(); this.lamnaStaden(); this.R = null; this.lage = 'hem'; K.remove('runda', 'rival'); K.add('hemma'); const d = F.nastaDel(); this.grotta.synka(d); this.grotta.under = -.13; this.grotta.till(rum ?? d?.rum ?? Math.min(5, Math.floor(F.S.bana / 20)), true); this.grotta.visa(); this.ui.hem(); musik('grotta'); musikOppen(1); }; if (direkt) { gor(); return Promise.resolve(); } return this.byt(gor); }
   async valkommen() { // högst en ruta av sig själv per start
     const S = F.S; if (this.guide?.igang) return; const full = F.gravFull(), n = F.gravt(); if (n >= 20 && S.gravT < Date.now() - 6e5 && S.bana >= 3) {
       const erbj = full && !F.ager('ryggsack') && F.farErbjuda(); if (erbj) { F.harErbjudit(); stat('erbjudande_visat', { id: 'ryggsack', plats: 'valkommen' }); }
@@ -86,8 +86,8 @@ class Spel {
   startaRunda(slag, n, direkt) {
     if (this.ui.oppet) { this.ui.oppet = null; $('ark').classList.add('bort'); setTimeout(() => { $('ark').className = ''; $('ark').innerHTML = ''; }, 200); }
     const S = F.S, gor = () => {
-      this.lamnaStaden(); this.storT = this.storL = -9; this.slag = slag; this.n = n; const b = slag === 'bana' ? bana(n) : slag === 'dagens' ? dagens() : veckans(veckoNr(), n); if (this.lage === 'hem') this.grotta.dolj(); this.lage = 'runda'; K.remove('hemma'); K.add('runda'); this.paus = 0;
-      this.R = new Runda(b, slag === 'dagens' ? {} : S.upp, (h, d) => this['v_' + h]?.(d)); this.varld.bygg(this.R, S.kant); this.varld.in(); this.varld.lampa.intensity = 0; this.varld.peka(null); this.stilla = 0;
+      this.lamnaStaden(); this.storT = this.storL = -9; this.slag = slag; this.n = n; const b = slag === 'bana' ? bana(n) : slag === 'dagens' ? dagens() : veckans(veckoNr(), n); if (this.lage === 'hem') this.grotta.dolj(); this.lage = 'runda'; K.remove('hemma', 'rival'); K.add('runda'); this.paus = 0;
+      this.R = new Runda(b, slag === 'dagens' ? {} : S.upp, (h, d) => this['v_' + h]?.(d)); this.varld.bygg(this.R, S.kant); this.varld.in(); this.varld.lampa.intensity = 0; this.varld.peka(null); this.stilla = 0; K.toggle('rival', !!this.R.rival); if (this.R.rival) this.varld.andra.bygg(this.R.rival.l);
       this.ui.hud(this.R, slag === 'bana' ? `${t('h.bana', '')}<b>${n}</b>` : slag === 'dagens' ? `${bild('dagens').replace('<img', '<img style="width:26px;height:26px"')}${t('h.dagens')}` : `${t('h.vecka')}<b>${n + 1}/5</b>`, slag !== 'dagens'); this.ui.hudSteg(); musik(['bana1', 'bana2'][b.w % 2]); musikOppen(.12); stat('bana_start', { plats: slag + (n ?? '') }); this.fysikLjud();
       if (slag === 'bana' && n === 1 && !S.sett.guide) { this.guide = new Guide(this); this.intro = 0; } else this.bestallning(b);
     }; return direkt ? gor() : this.byt(gor);
@@ -95,8 +95,8 @@ class Spel {
   fysikLjud() { this.dunsT = 0; }
   // beställningen: Mumsa säger vad hon vill ha, och en rad om det som är nytt
   bestallning(b) {
-    const ny = this.slag === 'bana' && this.n > F.S.bana ? nyhetVid(this.n) : null, vit = this.slag === 'vecka' ? ({ jatte: 'n.jatte', flykt: 'n.flykt', raket: 'n.raket', natt: 'n.natt' })[b.vecka] : ny && ny !== 'varld' ? 'n.' + ny : null, hj = this.slag === 'bana' && this.n > F.S.bana ? HJ.find((k) => B.OPPNAR[k] === this.n - 1) : null; this.intro = 1;
-    const ik = { klocka: 'klocka', djur: { marknad: 'hona', kok: 'mus', tradgard: 'groda', hamn: 'krabba', leksak: 'ankungen', vinter: 'pingvin' }[b.varld], chili: 'chili', igelkott: 'igelkott', nyckel: 'nyckel', tag: 'lok', band: 'tina', stapel: 'lada', natt: 'lykta', jatte: 'storre', studs: 'boll', sno: 'snoboll', is: 'slade', hack: 'buske', raket: 'raket', flykt: 'hona' }[vit?.slice(2)] || 'mumsa-huvud';
+    const ny = this.slag === 'bana' && this.n > F.S.bana ? nyhetVid(this.n) : null, riv = this.slag === 'bana' && this.n === B.RIVAL.fran && this.n > F.S.bana, vit = riv ? 'n.rival' : this.slag === 'vecka' ? ({ jatte: 'n.jatte', flykt: 'n.flykt', raket: 'n.raket', natt: 'n.natt' })[b.vecka] : ny && ny !== 'varld' ? 'n.' + ny : null, hj = this.slag === 'bana' && this.n > F.S.bana ? HJ.find((k) => B.OPPNAR[k] === this.n - 1) : null; this.intro = 1;
+    const ik = { rival: 'kant-badring', klocka: 'klocka', djur: { marknad: 'hona', kok: 'mus', tradgard: 'groda', hamn: 'krabba', leksak: 'ankungen', vinter: 'pingvin' }[b.varld], chili: 'chili', igelkott: 'igelkott', nyckel: 'nyckel', tag: 'lok', band: 'tina', stapel: 'lada', natt: 'lykta', jatte: 'storre', studs: 'boll', sno: 'snoboll', is: 'slade', hack: 'buske', raket: 'raket', flykt: 'hona' }[vit?.slice(2)] || 'mumsa-huvud';
     const p = this.ui.visa(`${bild('mumsa', 'mumsa')}<h2>${this.n % 20 === 1 && this.slag === 'bana' && this.n < 121 ? t('v.' + b.w) : t('b.vill')}</h2><div class="bestr">${b.mal.map((m) => `<div class="pl">${bild(m.id)}${m.n}</div>`).join('')}</div>${vit ? `<div class="pl nyhet">${bild(ik)}<span>${t(vit)}</span></div>` : ''}${hj ? `<div class="pl nyhet">${bild(hj)}<span><b>${t('k.nytt', hjNamn(hj))}</b><br>${t(`k.${hj}t`)}</span></div>` : ''}${kn(t('b.kor'), 'rut', { d: 'kor', c: 'gron stor bred' })}`, { kryss: false }); p.then(() => { this.intro = 0; });
   }
   // pilen kommer fram när man inte har fått något på listan på en stund
@@ -112,6 +112,8 @@ class Spel {
   v_duns({ v }) { if (v > 3 && this.t - this.dunsT > .12) { this.dunsT = this.t; ljud(Math.random() < .5 ? 'skrammel' : 'duns', Math.min(.6, v * .06), 1.2); } }
   hallapp(x, c) { const p = this.vid(); this.ui.lapp(x, p.x, p.y - 60, c); }
   v_klocka() { ljud('klocka'); this.hallapp(t('b.sek', B.KLOCKA), 'gul'); this.ui.flyg('klocka', this.vid().x, this.vid().y, 'tid', 1); } v_chili() { ljud('nys'); this.varld.skak = .9; this.hallapp(t('b.minsek', B.CHILI), 'rod'); this.varld.luft.gnista(this.R.x, .4, this.R.z, 18, '#ff7a3a', 6); studs($('tid')); } v_krymp() { ljud('oj'); this.varld.skak = .7; this.hallapp(t('b.krympt'), 'rod'); }
+  v_atrival(H) { ljud('mums'); ljud('stjarna', .7); skaka(25); this.varld.vax = 1; this.varld.luft.konfetti(H.x, .5, H.z, 26, 6); this.hallapp(`${t('j.at', H.namn)} ${t('b.sek', B.RIVAL.vinst)}`, 'gul'); this.ui.flyg('klocka', this.vid().x, this.vid().y, 'tid', 2); stat('hal_uppatet', { plats: 'bana' + this.n, vem: 'rival' }); }
+  v_rivalat(H) { ljud('oj'); skaka(25); this.varld.skak = .9; this.ui.lapp(t('j.uppat', H.namn), innerWidth / 2, innerHeight * .4, 'rod'); this.ui.lapp(t('b.minsek', B.RIVAL.tapp), innerWidth / 2, innerHeight * .4 + 38, 'rod'); studs($('tid')); }
   v_nyckel() { ljud('nyckel'); this.hallapp(t('b.upplast'), 'gul'); } v_guld() { ljud('fanfar', .8); this.hallapp(t('b.guld'), 'gul'); this.varld.luft.gnista(this.R.x, .4, this.R.z, 26, '#ffcf4d', 6); } v_sken() { ljud('magnet', .7); this.hallapp(t('b.sken'), 'gul'); }
   k_hjalp(k, e) {
     const S = F.S, R = this.R; if (S.bana < B.OPPNAR[k]) { ljud('oj', .5); this.ui.besked('las', t('h.oppnar', B.OPPNAR[k])); return; } if (R.slut) return; if (!S.hj[k]) return this.hjalpSlut(k); if (!R.gang) { this.ui.besked(k, t('k.start')); return; } if (!R.hjalp(k)) return;

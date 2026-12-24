@@ -32,7 +32,7 @@ export const StadSpel = {
   lamnaStaden() { if (this.varld === this.stadV && this.stadV) { this.varld.rensa(); this.varld = this.banaV; } K.remove('stad', 'rival'); },
   // ---------- varje bildruta ----------
   stadSteg(dt) {
-    const R = this.R, stilla = this.paus > 0 && !R.nat; if (this.nedR > 0) {
+    const R = this.R; if (!R) return; const stilla = this.paus > 0 && !R.nat; if (this.nedR > 0) {
       if (!stilla) this.nedR = this.natT ? (this.natT - performance.now()) / 1000 : this.nedR - dt; const n = Math.ceil(this.nedR); if (n !== this.nedV) { this.nedV = n; if (n > 0 && n <= NED) { this.ui.lapp(String(n), innerWidth / 2, innerHeight * .42, 'stor'); ljud('tick', .8); } else if (n <= 0) { this.ui.lapp(t('b.kor'), innerWidth / 2, innerHeight * .42, 'stor'); ljud('klocka', .8); } }
     } else if (!stilla) { if (this.natT && R.nat && !R.slut) R.kvar = Math.max(.001, R.full - (performance.now() - this.natT) / 1000 + dt); R.steg(dt); if (!R.slut) this.stadTips(); }
     this.varld.steg(dt, R); this.ui.matchSteg();
@@ -64,7 +64,7 @@ export const StadSpel = {
   stadMal() { const s = F.S.stad, d = F.hogstaDel(), kan = F.kanPanytt(), till = d < 5 ? B.STAD.delar[d + 1].kronor : F.panyttKrav(); return `<div class="malrad"><span>${kan ? t('j.rebkan') : d < 5 ? t('j.kvar', till - s.kronor, t('j.d' + (d + 1))) : t('j.kvar', till - s.kronor, t('j.reb'))}</span>${stapel(s.kronor / till, '#f7bd3f')}</div>`; },
   async stadPaus() {
     if (this.ui.iRuta || this.R?.slut) return; const nat = !!this.R.nat; this.paus = 1; this.R.styr(0, 0); F.spara(); const v = await this.ui.visa(`${bild('mumsa-huvud', 'stb')}<h2>${t('b.paus')}</h2>${nat ? `<p class="not">${t('j.gar')}</p>` : ''}${kn(t('p.fortsatt'), 'rut', { d: 'x', c: 'gron stor bred' })}<div class="lage" style="width:100%">${this.vaxlar().split('</button>').slice(0, 2).join('</button>')}</button></div><div class="rad2">${nat ? '' : kn(t('p.om'), 'rut', { d: 'om', c: 'ljus' })}${kn(t(nat ? 'j.lamna' : 'p.hem'), 'rut', { d: 'hem', c: 'ljus', ik: 'grotta' })}</div>`);
-    if (this.slag !== 'stad' || this.lage !== 'runda') return; if (v === 'om' && !this.R.slut) { this.startaMatch(this.n); return; } if (v === 'hem' && !this.R.slut) { stat('match_lamnad', { plats: 'del' + (this.n + 1) }); this.lamnaRum(); this.R = null; this.visaHem(); return; } this.paus = 0;
+    if (this.slag !== 'stad' || this.lage !== 'runda') return; if (v === 'om' && !this.R.slut) { this.startaMatch(this.n); return; } if (v === 'hem' && !this.R.slut) { stat('match_lamnad', { plats: 'del' + (this.n + 1) }); this.lamnaRum(); this.R.slut = 'lamnad'; this.visaHem(); return; } this.paus = 0;
   },
   // ---------- pånyttfödelsen ----------
   async k_panytt() {
