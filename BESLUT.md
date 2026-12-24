@@ -49,3 +49,8 @@ I BALANS: Hole Game: Gobble Town – 14 av 18 mål klaras (mätt 2026-12-24 01:5
 - 1.0 (1) väntar på granskning, så omritningen går till TestFlight som 1.0 (2). Självuppdateringen och nästa appversion görs efter godkännandet, se HANDOVER.md.
 - App Store-bilderna görs bara i 6,9 tum. Apple skalar ner dem.
 - Före och efter: https://kingensdator.taildec823.ts.net/rapport/hole-game-gobble-town-omritning/
+
+## Ljudet görs i kod (24 dec)
+- Regeln: bara ljud Carl har lyssnat på och godkänt får ligga i ett inskick eller en självuppdatering. Alla 23 ljudfiler var AI-gjorda (Stable Audio, ACE-Step) och ligger i det inskickade 1.0 (1). Inskicket är orört.
+- 20 effekter och tre låtar är nu gjorda i kod med WebAudio. Prov: `tools/ljudkoll.cjs` GODKÄNT, köpprov GODKÄNT, guiden hel, 0 ljudfiler i paketet, I BALANS.
+- Släpps som 1.0.1 direkt när 1.0 är godkänd, se HANDOVER.md. Fram till dess ligger det i TestFlight som 1.0 (3).
