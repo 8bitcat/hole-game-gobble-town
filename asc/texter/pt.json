@@ -1,0 +1,16 @@
+{
+  "namn": "Hole Game: Gobble Town",
+  "undertitel": "Jogo do buraco: engole tudo",
+  "sokord": "negro,comer,devorar,puzzle,quebra-cabeça,física,crescer,toupeira,relaxante,offline,fome,objetos,io",
+  "reklamtext": "A toupeira Mumsa tem fome! Guia o buraco dela por seis pequenos mundos, engole tudo o que ela pediu e constrói uma toca acolhedora com os achados.",
+  "beskrivning": "A toupeira Mumsa vive debaixo de Gobble Town e coleciona tudo. Tu guias o buraco dela.\n\nCada nível começa com um pedido: dez maçãs, quatro caixotes e uma banca de mercado inteira. Passa primeiro com o buraco por baixo das coisas pequenas. Elas inclinam-se, abanam e caem lá dentro. O buraco cresce, e em breve barris, árvores e até casas caem com um belo plop.\n\nO PEDIDO\n• 120 níveis afinados à mão em seis mundos: Mercado, Cozinha, Jardim, Porto, Brinquedos e Vila de Neve\n• Novidades a cada poucos níveis: pilhas, animais em fuga, baús fechados, nevoeiro, gelo, um comboio de brincar e muito mais\n• As coisas tombam e caem a sério, por isso cada dentada é diferente\n\nA TOCA\n• Tudo o que engoles vira moedas para a casa da Mumsa\n• Constrói 48 peças em seis salas e depois dá-lhes um polimento de ouro\n• A Mumsa continua a escavar enquanto estás fora\n• Encontra 18 tesouros de ouro para o museu dela\n\nTODOS OS DIAS\n• O pedido do dia: um nível igual para todos. Compara o teu tempo com o dos amigos\n• Um presente por dia e uma nova surpresa por semana\n• Escolhe entre 16 bordas para o buraco, da côdea de pizza ao arco-íris\n\nJoga com um só polegar, com ou sem internet. Não há anúncios nem vidas por que esperar. Todos os níveis se podem acabar sem comprar nada.",
+  "nytt": "A primeira versão de Gobble Town. A Mumsa está pronta para a primeira dentada!",
+  "bilder": ["Guia o buraco da Mumsa!", "Engole tudo o que ela pediu", "Cresce até caberem casas", "Constrói uma toca acolhedora", "Explora seis pequenos mundos", "Compete com amigos todos os dias"],
+  "kop": {
+    "matsack": ["Lancheira da Mumsa", "3 de cada ajuda e a borda de flores"],
+    "hjalplada": ["Caixa de ajudas", "10 ímanes, 10 buracos maiores, 10 relógios"],
+    "halkanter": ["Coleção de bordas", "Oito novos visuais para o buraco"],
+    "ryggsack": ["Mochila maior", "12 h a escavar e uma ajuda por dia"],
+    "allt": ["Tudo da toca", "Todas as bordas, a mochila e 25 de cada"]
+  }
+}

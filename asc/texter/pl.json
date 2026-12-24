@@ -1,0 +1,16 @@
+{
+  "namn": "Hole Game: Gobble Town",
+  "undertitel": "Dziura zjada wszystko na czas",
+  "sokord": "czarna,pożeranie,połykanie,żarłoczna,logiczne,układanka,fizyka,kret,relaks,offline,głodna,zabawki,io",
+  "reklamtext": "Krecica Mumsa jest głodna! Prowadź jej dziurę przez sześć małych światów, pożeraj wszystko z zamówienia i urządź przytulną norkę.",
+  "beskrivning": "Krecica Mumsa mieszka pod Gobble Town i zbiera dosłownie wszystko. Ty kierujesz jej dziurą.\n\nKażdy poziom zaczyna się od zamówienia: dziesięć jabłek, cztery skrzynki i cały stragan. Najpierw wsuń dziurę pod drobiazgi. Chwieją się, przewracają i wpadają do środka. Dziura rośnie, a wkrótce beczki, drzewa, a nawet domy lecą w dół z głębokim plum.\n\nZAMÓWIENIE\n• 120 dopracowanych poziomów w sześciu światach: Targ, Kuchnia, Ogród, Port, Sklep z zabawkami i Zimowe Miasto\n• Co kilka poziomów coś nowego: stosy, uciekające zwierzaki, zamknięte skrzynie, mgła, lód, ciuchcia i nie tylko\n• Rzeczy naprawdę się przechylają i spadają, więc każdy kęs jest inny\n\nNORKA\n• Wszystko, co pożresz, zamienia się w monety na dom Mumsy\n• Zbuduj 48 elementów w sześciu pokojach, a potem je pozłoć\n• Mumsa kopie dalej, gdy cię nie ma\n• Znajdź 18 złotych skarbów do jej muzeum\n\nCODZIENNIE\n• Zamówienie dnia: jeden poziom, taki sam dla wszystkich. Porównaj swój czas ze znajomymi\n• Prezent każdego dnia i nowy psikus co tydzień\n• 16 ramek do twojej dziury, od brzegu pizzy po tęczę\n\nGraj jednym kciukiem, z internetem lub bez. Nie ma reklam ani czekania na życia. Każdy poziom da się ukończyć bez kupowania czegokolwiek.",
+  "nytt": "Pierwsza wersja Gobble Town. Mumsa już ostrzy ząbki!",
+  "bilder": ["Kieruj głodną dziurą Mumsy!", "Pożeraj wszystko z zamówienia", "Rośnij, aż wpadną całe domy", "Urządź Mumsie przytulną norkę", "Odkryj sześć małych światów", "Codziennie ścigaj się z innymi"],
+  "kop": {
+    "matsack": ["Śniadaniówka Mumsy", "Po 3 każdego pomocnika i Kwiatowa ramka"],
+    "hjalplada": ["Pomocnicy", "10 magnesów, 10 powiększeń, 10 zegarów"],
+    "halkanter": ["Kolekcja ramek", "Osiem nowych wyglądów dziury"],
+    "ryggsack": ["Większy plecak", "12 godz. kopania i pomocnik co dzień"],
+    "allt": ["Wszystko z norki", "Ramki, plecak i po 25 każdego pomocnika"]
+  }
+}
