@@ -21,7 +21,7 @@ Varje effekt genererades i tre varianter och varje låt i två. Den bästa valde
 | sfx/plopp1.m4a | 0.07 s | One tiny cute mouth pop, a small round object dropping into a hole, short bright bubble plop, close up, isolated |
 | sfx/plopp2.m4a | 0.50 s | One round hollow plop, a wooden ball dropping into a deep clay jar, short, close up foley, isolated |
 | sfx/plopp3.m4a | 0.19 s | One deep heavy hollow gulp thump, a big wooden object falling into a deep earth pit, low round boom plop, isolated |
-| sfx/duns.m4a | 0.08 s | One dull wooden thud, a small wooden crate tipping over onto dirt ground, short dry foley, isolated |
+| sfx/duns.m4a | 0.34 s (lokal modell + en låg efterklang i kod) | One dull wooden thud, a small wooden crate tipping over onto dirt ground, short dry foley, isolated |
 | sfx/skrammel.m4a | 1.20 s | Wooden toy blocks and planks tumbling down and rattling together briefly, close up foley, isolated |
 | sfx/vaxer.m4a | 1.15 s | Rising pizzicato strings and wood xylophone run, four quick ascending notes, playful power up, video game, isolated |
 | sfx/klick.m4a | 0.07 s | A single soft knock on a small hollow wood block, tiny, crisp, close up, isolated |
