@@ -1,5 +1,5 @@
 // Föremålens mått och vikt. Ren data, så att simuleringen går utan skärm; hur de ser ut står i modell.js.
-// form: s = klot [r], c = cylinder [r, höjd], b = låda [halv bredd, höjd, halv djup]. k = klass 1–8 (vilken hålstorlek som krävs).
+// form: s = klot [r], c = cylinder [r, höjd], b = låda [halv bredd, höjd, halv djup]. k = klass 1–8 (vilken hålstorlek som krävs); staden har klass 1–14.
 const P = {}, lagg = (varld, rader) => { for (const [id, k, form, ...m] of rader) P[id] = { id, varld, k, form, m }; };
 lagg('marknad', [
   ['apple', 1, 's', .22], ['kal', 1, 's', .3], ['brod', 1, 'b', .34, .26, .17], ['mjolk', 1, 'c', .15, .52],
@@ -40,6 +40,13 @@ lagg('vinter', [
 // finns i alla världar
 lagg('alla', [['klocka', 1, 'c', .3, .62], ['chili', 1, 'b', .36, .22, .14], ['igelkott', 1, 's', .3], ['nyckel', 1, 'b', .34, .16, .14], ['kista', 3, 'b', .6, .8, .42],
   ['hona', 1, 'c', .26, .6], ['mus', 1, 'b', .3, .3, .17], ['groda', 1, 's', .28], ['krabba', 1, 'b', .36, .28, .24], ['ankungen', 1, 's', .26], ['pingvin', 2, 'c', .3, .8]]);
+// Storstaden: klass 9–14 finns bara här
+lagg('stad', [['kon', 1, 'c', .2, .52], ['brandpost', 2, 'c', .3, .82], ['skrap', 2, 'c', .32, .9], ['planta', 3, 'c', .5, 1.6], ['brevlada', 3, 'b', .4, 1.2, .34],
+  ['lyktstolpe', 4, 'c', .36, 3.1], ['hack', 4, 'b', .96, .85, .4], ['trad', 5, 'c', .98, 3.0], ['busskur', 5, 'b', 1.15, 1.9, .6],
+  ['taxi', 6, 'b', 1.5, 1.25, .74], ['stadsbil', 6, 'b', 1.5, 1.25, .74], ['glassbil', 7, 'b', 1.75, 2.2, .88], ['buss', 7, 'b', 2.15, 1.95, .8], ['stortrad', 7, 'c', 1.5, 4.7],
+  ['radhus', 9, 'b', 2.4, 5.9, 2.2], ['kafe', 9, 'b', 2.6, 4.3, 2.4], ['hyreshus', 10, 'b', 3.2, 8.6, 2.7], ['skola', 10, 'b', 3.7, 5.6, 2.5],
+  ['hotell', 11, 'b', 3.9, 12, 3.4], ['varuhus', 11, 'b', 4.4, 6.4, 3.4], ['kyrka', 11, 'b', 2.7, 11, 4.6], ['kontor', 12, 'b', 4.2, 16, 4.2], ['pariserhjul', 12, 'b', 5.6, 12, 2.6],
+  ['skyskrapa', 13, 'b', 5, 23, 5], ['stadion', 13, 'c', 8.2, 4.6], ['stadshus', 14, 'b', 8.2, 14.5, 5.6]]);
 export const PRYLAR = P;
 export const VARELSE = { marknad: 'hona', kok: 'mus', tradgard: 'groda', hamn: 'krabba', leksak: 'ankungen', vinter: 'pingvin' };
 export const GULD = { marknad: ['apple', 'brod', 'tunna'], kok: ['agg', 'mugg', 'tekanna'], tradgard: ['tulpan', 'morot', 'tomte'], hamn: ['snacka', 'fisk', 'ankare'], leksak: ['kloss', 'snurra', 'nalle'], vinter: ['polkagris', 'klapp', 'snogubbe'] };
