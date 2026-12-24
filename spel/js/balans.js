@@ -23,7 +23,7 @@ export function tidsfaktor(n) {
 }
 
 // ----- mynt -----
-export const MYNT = { bana: (n) => 40 + 2 * Math.min(n, SISTA), stjarna: (n) => 8 + Math.round(Math.min(n, SISTA) * .3), igen: .5, dagens: 150, veckans: 120, guldfynd: 100 };
+export const MYNT = { bana: (n) => Math.round(50 + 1.9 * Math.min(n, SISTA)), stjarna: (n) => 8 + Math.round(Math.min(n, SISTA) * .3), igen: .5, dagens: 150, veckans: 120, guldfynd: 100 };
 export const STARTMYNT = 0;
 
 // ----- uppgraderingar (gäller inte dagens beställning) -----
@@ -34,13 +34,13 @@ export const UPPG = {
   mynt:   { max: 15, pris: (i) => uppPris(i, 3), v: .03 },    // +3 % mynt per nivå
   grav:   { max: 15, pris: (i) => uppPris(i, 4), v: .12 },    // +12 % grävfart i grottan
 };
-function uppPris(i, k) { return avrunda((60 + k * 12) * (1 + i * .95 + i * i * .035)); }
+function uppPris(i, k) { return avrunda((60 + k * 12) * (1 + i * .8 + i * i * .032)); }
 const UPPLAGE = ['fart', 'mynt', 'tid', 'sug', 'grav'];
-export const uppNar = (k, i) => (i === 0 ? 1 + UPPLAGE.indexOf(k) : Math.round(i * 7.6 + UPPLAGE.indexOf(k) * 1.5));   // antal klarade banor som krävs för nivå i + 1
+export const uppNar = (k, i) => (i === 0 ? 1 + UPPLAGE.indexOf(k) : Math.round(i * 5 + UPPLAGE.indexOf(k) * 1.5));   // antal klarade banor som krävs för nivå i + 1
 
 // ----- Mumsas grotta: 6 rum med 8 delar, varje del byggs och putsas sedan till guld -----
 export const DELAR = 8;
-export const delPris = (rum, del, steg) => avrunda(steg ? 520 + del * 50 + rum * 240 : 60 + del * 10 + rum * (135 + del * 14));
+export const delPris = (rum, del, steg) => avrunda(steg ? 340 + del * 35 + rum * 200 : 60 + del * 10 + rum * (135 + del * 14));
 export const GRAV = { timmar: 4, stora: 12, perTimme: (delar) => 12 + delar * 1.1 };   // mynt per timme medan man är borta
 export function avrunda(x) { const s = x < 200 ? 5 : x < 1000 ? 10 : 50; return Math.round(x / s) * s; }
 
@@ -105,7 +105,7 @@ export const STAD = {
     { id: 'noje', kronor: 310, rutor: 8, halar: 8, botar: [.65, 1] },
   ],
   kronor: [10, 7, 5, 3, 2, 1, 1, 1], krHal: 1, krHalMax: 3, krGammal: .5,            // kronor per plats och per uppätet hål; äldre stadsdelar ger hälften
-  mynt: [1, .75, .6, .45, .35, .3, .3, .3],                             // andel av en vanlig banas mynt
+  mynt: [2.2, 1.87, 1.6, 1.38, 1.21, 1.1, 1.1, 1.1],                           // gånger en vanlig banas mynt: en match tar dubbelt så lång tid
   varre: .03,                                                           // så mycket skickligare blir bottarna per pånyttfödelse
 };
 // ----- tre stadsuppdrag om dagen: ett ur varje grupp -----

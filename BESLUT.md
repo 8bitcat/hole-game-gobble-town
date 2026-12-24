@@ -109,3 +109,11 @@ Carl: «efter några banor möta på andra hål (bottar och att man ska kunna sp
 - **p7** Mätpunkterna stad_resultat, stad_erbjudande och kompis_via.
 - **p9** Resultatet delas som bild med en egen liten plugin (BildDela), så den kräver bygge 5. Äldre appar delar länken.
 - Prov: `node tools/lagenprov.cjs d`, `node tools/kop.cjs`.
+- **b1 Balansen** mättes om med de nya delarna. Den missade ett mål: nio av tio köp skulle komma inom 5 minuter, men det tog 6,8. En match i staden tar nästan 3 minuter men gav bara ungefär en halv banas mynt, och uppgraderingarna låg låsta för länge. Rättat i `balans.js`:
+  - mynt i staden 1–0,3 → 2,2–1,1 gånger en bana
+  - mynt per bana 40 + 2n → 50 + 1,9n
+  - uppgraderingarna låses upp var 5:e bana i stället för 7,6 och blir billigare högre upp
+  - gulddelarna i grottan 520 + 50 per del + 240 per rum → 340 + 35 + 200
+  - Inga priser i kronor ändrades. Efter 26 dagar har spelaren köpt alla uppgraderingar och rumsdelar och har mynt över till hjälpmedel.
+- Svaret efter rättningen: `I BALANS: Hole Game: Gobble Town – 14 av 18 mål klaras (mätt 2026-12-24 14:31 UTC)`. De fyra övriga är inte aktuella: spelet har ingen byggtid och ingen köpvaluta. Tiden mellan köpen är nu 4,9 minuter.
+- Guideprovet i WebKit 375×667 gav 1 FEL en gång av fem. Vilket steg det var sparades inte. De fyra senaste gångerna, tre av dem under belastning, var ALLT OK.

@@ -19,7 +19,11 @@
 - **1.0 (1) och (2) har 23 AI-ljudfiler som inte är godkända.** Från 1.0 (3) och 1.0.1 görs allt ljud i kod (`spel/js/ljud.js`, prov `node tools/ljudkoll.cjs`). Filerna ligger i `tools/ljud/ai-ljud/audio/`, som inte byggs med. `app/build.mjs` stoppar om en ljudfil hamnar i paketet. Nästa appversion byggs från main och får alltså inte heller med dem.
 - **Direkt när 1.0 är READY_FOR_SALE, i den här ordningen:**
   1. **Släpp självuppdateringen direkt, den tar bort AI-ljudet:** `node tools/slapp.mjs 1.0.1 "Big City, friends and rebirth"`. Koden är klar på main. Kolla att bygget skriver «✓ 0 ljudfiler i paketet». Skriptet skapar `version.json` och `app-paket/` och GitHub Pages svarar redan. Kolla efteråt att `https://8bitcat.github.io/hole-game-gobble-town/version.json` ger 200.
-  2. Ny appversion med den nya appikonen, startbilden och App Store-bilderna: `asc/asc-ny-version.mjs`, bygge via byggkön, `asc/asc-app.mjs bilder --om` (bara 6,9 tum, det gamla 6,5-setet tas bort), «✓ bildkontrollen», inskickskoll, skicka in utan att fråga.
-- Bilderna för nästa version ligger redan i `app/store/skarmbilder/` på 15 språk.
+  2. Ny appversion **1.1** (`asc/asc-ny-version.mjs`, bygge via byggkön) med:
+     - bilderna i `app/store/skarmbilder-1.1/` (Storstaden först) och texterna i `asc/texter-1.1/`, båda på 15 språk. `asc/asc-app.mjs bilder --om`, bara 6,9 tum, det gamla 6,5-setet tas bort. Kräv «✓ bildkontrollen».
+     - köpet `io.eightbitcat.gobbletown.storstad` (id 6851712923, READY_TO_SUBMIT) som `inAppPurchaseVersion` i samma reviewSubmission som appversionen.
+     - inskickskollen, sedan inskick utan att fråga.
+  3. PPO-testet av produktsidan (rapportens p8). Det går först när en version är ute.
+- **Köpen är inte bevisade hos Apple** förrän ett testköp i TestFlight har gått igenom på Carls telefon (rapportens p1).
 - Bildtakten på en riktig iPhone är inte mätt. En bild har upp till 345 000 trianglar (60 000 före). På datorn tar den 2–3 ms, ungefär som förut.
 - Historiken står i `BESLUT.md`.
