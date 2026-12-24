@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Egna servern sedan 24 dec 2026 (samma container som mätningen). Raderna under exec är den gamla Cloudflare-vägen och körs inte.
+exec node D:/GamesProjects/spelservrar/tools/deploy.mjs "$(cd "$(dirname "$0")/../server" && pwd -W)"
 # Driftsätter Hole Game: Gobble Town server (server/) på Cloudflare: Worker + Durable Object (Hub, larm varje timme)
 # + egen domän gobbletown.8bitcat.io. Kör i Git Bash. (Kopierat från heroes-tycoon 2026-12-20.)
 #   bash tools/server-deploy.sh            # ny kod
