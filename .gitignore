@@ -6,3 +6,4 @@ dist/
 *.log
 _tmp/
 tools/ut/
+tools/out/
