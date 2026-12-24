@@ -1,4 +1,4 @@
-# App Privacy för Build a Water Park: Slide Sim (kopierad från heroes-tycoon 2026-12-20, som kom från quillmoor-cases) i App Store Connect (inget officiellt API – går via Carls Apple
+# App Privacy för Hole Game: Gobble Town i App Store Connect (inget officiellt API – går via Carls Apple
 # ID-session, samma väg som imperium/app/tools/apple-privacy.rb och apple-webb.rb). Skickar ALDRIG ett lösenord: är
 # sessionen ute skriver skriptet SESSION_UTGANGEN och slutar – kör då /apple-inloggning (apple-inloggning.ps1 -Tyst).
 #   ruby asc/apple-privacy.rb [visa]     visar det som står i App Store Connect nu
@@ -6,10 +6,10 @@
 # Allt annat – sparningen, köpen – stannar på telefonen eller sköts av Apple.
 require 'spaceship'
 
-BUNDLE = 'io.eightbitcat.buildawaterpark'
-# Build a Water Park: Slide Sim (1.0, 2026-12-20), allt inte kopplat till någon identitet (inga konton), ingen spårning:
-# - kompiskoden skickar ett slumpat installations-id, smeknamnet ur spelets lista och dagens resultat (incheckade medlemmar) till
-#   waterpark.8bitcat.io = USER_ID + GAMEPLAY_CONTENT, appens funktion
+BUNDLE = 'io.eightbitcat.gobbletown'
+# Hole Game: Gobble Town (1.0, 2026-12-24), allt inte kopplat till någon identitet (inga konton), ingen spårning:
+# - kompiskoden skickar ett slumpat installations-id, smeknamnet ur spelets lista och dagens tid till
+#   gobbletown.8bitcat.io = USER_ID + GAMEPLAY_CONTENT, appens funktion
 # - pushkoden (servernotiser) = DEVICE_ID, appens funktion
 # - stats8 (anonym statistik) = PRODUCT_INTERACTION + DEVICE_ID + OTHER_DIAGNOSTIC_DATA + PURCHASE_HISTORY, Analytics
 #   (samma som D:/GamesProjects/stats-server/tools/privacy-statistik.rb <bundle> lagg-till ger)
