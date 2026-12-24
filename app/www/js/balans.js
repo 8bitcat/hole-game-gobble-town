@@ -51,13 +51,14 @@ export const START_HJALP = { magnet: 1, storre: 1, tid: 1 };
 export const TRE_STJARNOR_HJALP = 6;                 // var sjätte ny trestjärnig bana ger ett hjälpmedel
 
 // ----- när saker öppnas (antal klarade banor) -----
-export const OPPNAR = { uppgradera: 1, magnet: 2, storre: 4, dagens: 5, tid: 6, garderob: 8, museum: 9, kompisar: 5, veckans: 24 };
+export const OPPNAR = { uppgradera: 1, magnet: 2, storre: 4, dagens: 5, stad: 3, tid: 6, garderob: 8, museum: 9, kompisar: 5, veckans: 24 };
 // varje världs egna nyheter, vid bana 1, 5, 9, 13 och 17 i världen
 export const NYHET_VID = [0, 4, 8, 12, 16];
 
 // ----- hålkanter: gratis med stjärnor, eller i köpet Hålkanter -----
 export const KANTER = [
   { id: 'jord', stj: 0 }, { id: 'kakel', stj: 20 }, { id: 'badring', stj: 50 }, { id: 'pizza', stj: 85 }, { id: 'kugge', stj: 125 }, { id: 'stjarn', stj: 170 }, { id: 'krona', stj: 230 },
+  { id: 'komet', reb: 1 }, { id: 'kristall', reb: 3 }, { id: 'stadsljus', reb: 5 },
   { id: 'blomster', kop: 'matsack' },
   ...['munk', 'brunn', 'sno', 'ros', 'lava', 'regnbage', 'kaka', 'mane'].map((id) => ({ id, kop: 'halkanter' })),
 ];
@@ -70,3 +71,39 @@ export const KOP = {
   ryggsack:  { usd: '$5.99', sek: 59, en: true },
   allt:      { usd: '$11.99', sek: 119, en: true, magnet: 25, storre: 25, tid: 25, pass: 5 },
 };
+
+// ----- Storstaden: match mot andra hål -----
+export const STAD = {
+  tid: 150, oppnar: 3,                                                  // sekunder per match, öppnas efter bana 3
+  radie: [...RADIE, 3.95, 4.9, 6.1, 7.6, 9.4, 11.6], plats: [...PLATS, 3.7, 4.6, 5.75, 7.15, 8.8, 10.9], max: 14,
+  xp: [...XP, 380, 640, 1050, 1700, 2700, 4300],
+  niva: [0, 0, 9, 32, 85, 190, 400, 800, 1500, 2700, 4600, 7600, 12200, 19000, 29000],
+  fart: (s) => 4.6 + .46 * Math.min(s, 8) + .62 * Math.max(0, s - 8),
+  rus: { k: 1.65, tid: 1.4, vila: 7 },                                  // rusning: fart gånger k i tid sekunder, sedan vila
+  atMarg: 1.12, atNara: .8, vinst: .35, minst: 14, tapp: .4, bort: 3, skydd: 3.5,   // äta ett annat hål: så mycket större, så nära; vinsten är en del av den andras poäng
+  bott: (s) => .55 + .5 * s, tugg: (s) => .28 - .2 * s,                 // bottarnas tillväxt och hur länge de tuggar efter skicklighet
+  igen: { klass: 5, tid: 24, nara: 7 },                                 // små saker kommer tillbaka när inget hål är nära
+  // stadsdelarna: kronor som krävs, kvarter per sida, antal hål och hur duktiga bottarna är
+  delar: [
+    { id: 'marknad', kronor: 0, rutor: 3, halar: 5, botar: [.2, .5] },
+    { id: 'tradgard', kronor: 12, rutor: 4, halar: 6, botar: [.3, .65] },
+    { id: 'hamn', kronor: 35, rutor: 5, halar: 6, botar: [.4, .75] },
+    { id: 'kop', kronor: 70, rutor: 6, halar: 7, botar: [.45, .85] },
+    { id: 'hog', kronor: 120, rutor: 7, halar: 8, botar: [.5, .92] },
+    { id: 'centrum', kronor: 185, rutor: 8, halar: 8, botar: [.55, 1] },
+  ],
+  kronor: [10, 7, 5, 3, 2, 1, 1, 1], krHal: 1, krHalMax: 3, krGammal: .5,            // kronor per plats och per uppätet hål; äldre stadsdelar ger hälften
+  mynt: [1, .75, .6, .45, .35, .3, .3, .3],                             // andel av en vanlig banas mynt
+  varre: .03,                                                           // så mycket skickligare blir bottarna per pånyttfödelse
+};
+// ----- pånyttfödelsen: börja om i staden med en bonus som aldrig försvinner -----
+export const REB = {
+  krav: (n) => 240 + 60 * Math.min(n, 10), max: 99,
+  start: (n) => (n >= 7 ? 4 : n >= 3 ? 3 : n >= 1 ? 2 : 1),             // storlek i början av matchen mot bottar
+  vaxt: (n) => .05 * Math.min(n, 10),                                   // +5 % tillväxt i staden per gång
+  mynt: (n) => .1 * Math.min(n, 10),                                    // +10 % mynt i staden per gång
+};
+// ----- rivalerna på de vanliga banorna -----
+// var fjärde bana från bana 7; uppäten = −4 s, äta = +5 s; lugn = fred i början; andel = så stor del av sakerna får rivalerna ta; fart = jämfört med ett hål utan uppgraderingar
+export const RIVAL = { fran: 7, var: 4, tva: 43, tapp: 4, vinst: 5, bort: 6, lugn: 8, andel: .14, skicklig: [.3, .65], fart: .72, vaxt: 2.2, tugg: .5 };
+export const rivaler = (n) => (n >= RIVAL.fran && n % RIVAL.var === 3 ? (n >= RIVAL.tva && n % 8 === 3 ? 2 : 1) : 0);

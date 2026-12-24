@@ -9,9 +9,11 @@ import { slump } from './banor.js';
 import { blomma } from './delar.js';
 import { LUFT } from './luft.js';
 import { MARK, gorMark } from './mark.js';
+import { AndraHal } from './andrahal.js';
 const PI = Math.PI, m4 = new T.Matrix4(), q = new T.Quaternion(), q2 = new T.Quaternion(), p = new T.Vector3(), sk = new T.Vector3(), fg = new T.Color();
 export const lerp = (a, b, f) => a + (b - a) * f;
-export const HAL = { value: new T.Vector4(0, 0, .5, 0) }, KAM = { value: new T.Vector3() }, TID = { value: 0 }, HAV = { value: 0 };
+export const HAL = { value: new T.Vector4(0, 0, .5, 0) }, KAM = { value: new T.Vector3() }, TID = { value: 0 }, HAV = { value: 0 }, HALAR = { value: Array.from({ length: 7 }, () => new T.Vector4()) };   // HALAR: de andra hålen (x, z, radie)
+const ANDRA = 'uniform vec4 uHalar[7];\n', ANDRAHAL = (g) => `for (int i = 0; i < 7; i++) { float rl = uHalar[i].z; if (rl > 0.) { float l2 = length(vW.xz - uHalar[i].xy); ${g} } }`;
 // glimten på glas, metall och glasyr och en svag ljus kant uppåt. Räknas bara där solen når, så skuggorna förblir lugna.
 const GLIMT = `
       #if NUM_DIR_LIGHTS > 0
@@ -23,15 +25,15 @@ const GLIMT = `
 export function sakMat({ guld, mark, ...extra } = {}) {
   const m = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, ...extra });
   m.onBeforeCompile = (s) => {
-    s.uniforms.uHal = HAL; s.uniforms.uKam = KAM;
+    s.uniforms.uHal = HAL; s.uniforms.uKam = KAM; s.uniforms.uHalar = HALAR;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; attribute float glans; varying float vG;').replace('#include <project_vertex>', '#include <project_vertex>\nvG = glans;\nvec4 wq = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvW = (modelMatrix * wq).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vG; uniform vec4 uHal; uniform vec3 uKam;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vG; uniform vec4 uHal; uniform vec3 uKam; ' + ANDRA)
       .replace('#include <opaque_fragment>', GLIMT + '#include <opaque_fragment>')
       .replace('#include <color_fragment>', `#include <color_fragment>
       ${guld ? 'diffuseColor.rgb = vec3(1., .68, .13) * (.5 + .75 * dot(diffuseColor.rgb, vec3(.3, .6, .1)));' : ''}
-      ${mark ? 'if (length(vW.xz - uHal.xy) < uHal.z * 1.04 && vW.y > -.4) discard;' : ''}
+      ${mark ? 'if (length(vW.xz - uHal.xy) < uHal.z * 1.04 && vW.y > -.4) discard; ' + ANDRAHAL('if (l2 < rl * 1.04 && vW.y > -.4) discard;') : ''}
       if (vW.y < 0.) diffuseColor.rgb *= clamp(1. + vW.y * .5 / uHal.z, .2, 1.);
-      if (uHal.w > .5 && vW.y > .3 && vW.z - uHal.y > uHal.z * 1.12) { vec3 h = vec3(uHal.x, 0., uHal.y), d = normalize(uKam - h), v = vW - h; float a = length(v - d * dot(v, d)); if (a < uHal.z * 1.25 + .3) { vec2 f = mod(gl_FragCoord.xy, 4.); if (mod(f.x + f.y, 2.) < 1. || a < uHal.z * .95 + .2 && mod(f.x, 2.) < 1.) discard; } }`);
+      if (uHal.w > .5 && vW.y > .3 && vW.z - uHal.y > uHal.z * 1.12) { vec3 h = vec3(uHal.x, 0., uHal.y), d = normalize(uKam - h), v = vW - h; float a = length(v - d * dot(v, d)); float br = uHal.w > 1.5 ? uHal.z * 1.7 + 1.3 : uHal.z * 1.25 + .3; if (a < br) { vec2 f = mod(gl_FragCoord.xy, 4.); if (mod(f.x + f.y, 2.) < 1. || a < br * .78 && mod(f.x, 2.) < 1.) discard; } }`);
   };
   m.customProgramCacheKey = () => 'sak' + (guld ? 1 : 0) + (mark ? 'm' : '');   // annars delar guldet och det vanliga materialet program
   return m;
@@ -46,7 +48,7 @@ export class Varld {
   constructor(scen) { // scen: Scen ur scen.js
     this.S = scen; this.g = new T.Group(); this.t = 0; this.skak = 0; this.zoom = 1;
     this.markMat = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-    this.markMat.onBeforeCompile = (s) => { s.uniforms.uHal = HAL; s.uniforms.uTid = TID; s.uniforms.uHav = HAV; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; uniform vec4 uHal; uniform float uTid; uniform float uHav;').replace('#include <color_fragment>', '#include <color_fragment>\n' + VATTEN + 'vec2 hd = vW.xz - uHal.xy; float l = length(hd); if (l < uHal.z && vW.y > -.4) discard; diffuseColor.rgb *= 1. - .28 * smoothstep(uHal.z * 1.75, uHal.z, l);'); };
+    this.markMat.onBeforeCompile = (s) => { s.uniforms.uHal = HAL; s.uniforms.uHalar = HALAR; s.uniforms.uTid = TID; s.uniforms.uHav = HAV; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; uniform vec4 uHal; uniform float uTid; uniform float uHav; ' + ANDRA).replace('#include <color_fragment>', '#include <color_fragment>\n' + VATTEN + 'vec2 hd = vW.xz - uHal.xy; float l = length(hd); if (l < uHal.z && vW.y > -.4) discard; diffuseColor.rgb *= 1. - .28 * smoothstep(uHal.z * 1.75, uHal.z, l); ' + ANDRAHAL('if (l2 < rl && vW.y > -.4) discard; diffuseColor.rgb *= 1. - .28 * smoothstep(rl * 1.75, rl, l2);')); };
     // hålet: en schaktvägg i jordlager, mörk botten och Mumsa som tittar upp
     const A = new Form(), lag = ['#b57d52', '#9b6540', '#8d5937', '#7a4a2e', '#75482d', '#5b3826', '#4c2f22', '#43291f', '#2c1b18', '#1d1213'], hoj = [.1, .13, .19, .24, .28, .4, .5, .7, .9, .8], n = 26; let y = 0;
     for (let i = 0; i < lag.length; i++) { const h = hoj[i], a = 1 - i * .008, g = new T.CylinderGeometry(a + (i % 2 ? .0 : .012), a - .008 - (i % 2 ? .02 : 0), h, n, 1, true); g.scale(-1, 1, 1); A.lagg(g, lag[i], 0, y - h / 2, 0, 0, i * .13, 0, 1, 1, 1, .14); y -= h; }
@@ -57,7 +59,7 @@ export class Varld {
     this.lampa = new T.PointLight('#ffd98a', 0, 0, 1.4); this.g.add(this.lampa);
     // pilen vid kanten som visar vägen till det som fattas
     this.pil = new T.Mesh(new Form().c('gul', 0, .34, .5, 4, 0, -.25, 0).klar(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthTest: false })); this.pil.renderOrder = 9; this.pil.visible = false; this.g.add(this.pil);
-    this.luft = new LUFT(this.g); this.typer = new Map(); this.kval = 1;
+    this.luft = new LUFT(this.g); this.typer = new Map(); this.andra = new AndraHal(this);
   }
   bygg(R, kant = 'jord') { // R = Runda
     this.rensa(); const b = this.b = R.bana; this.R = R; this.M = MARK[b.varld]; this.t = 0; this.v = b.vand; this.kant.geometry = kantForm(kant); this.kantId = kant;
@@ -67,7 +69,7 @@ export class Varld {
     this.hog = null; if (this.v.has('sno')) { const l = R.saker.filter((k) => k.p.k === 1 && !k.gar && !k.ovanpa && !k.guld && Math.hypot(k.x - b.x, k.z - b.z) > 3.4); this.hog = { l, o: new T.InstancedMesh(new Form().s('#ffffff', 1, 0, 0, 0, 1, .8, 1, 1).klar(), MAT, l.length || 1), s: l.map(() => 1) }; this.hog.o.castShadow = true; this.hog.o.frustumCulled = false; l.forEach((k, i) => this.sattHog(k, i)); this.fast.add(this.hog.o); }
     this.S.stamning(this.M, this.v); this.luft.satt(this.v, b); this.kam = { x: R.x, z: R.z, d: null }; this.duck = 0; this.steg(0, R); this.S.scen.add(this.g); this.S.forbered(this.g);
   }
-  rensa() { if (!this.fast) return; this.fast.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.egen) o.geometry.dispose(); }); this.g.remove(this.fast); this.fast = null; this.typer.clear(); this.luft.rensa(); this.S.scen.remove(this.g); }
+  rensa() { if (!this.fast) return; this.andra.rensa(); this.fast.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.egen) o.geometry.dispose(); }); this.g.remove(this.fast); this.fast = null; this.typer.clear(); this.luft.rensa(); this.S.scen.remove(this.g); }
   // golvet, kanten och omgivningen ritas i mark.js; här läggs murarna till
   markGor(b) {
     const { mark, upp, halv } = gorMark(b), o = new T.Mesh(mark, this.markMat), u = new T.Mesh(upp, MARKMAT), A = new Form(); o.receiveShadow = u.receiveShadow = u.castShadow = true; o.egen = u.egen = 1; HAV.value = halv; this.fast.add(o, u);
@@ -105,7 +107,7 @@ export class Varld {
     for (const k of R.fysik.vakna) this.satt(k); for (const k of R.saker) { if (k.borta) { if (!k.stangd) { k.stangd = 1; this.satt(k); } continue; } if (k.vaken) { if (k.barn) for (const b of k.barn) this.satt(b); k.rord = 1; continue; } if (k.rord) { k.rord = 0; this.satt(k); } if (k.skakar > 0) { k.skakar -= dt * 1.8; this.satt(k); if (k.barn) for (const b of k.barn) this.satt(b); } else if (k.gar || k.guld || k.p.id === 'klocka') this.satt(k); }
     if (this.hog) this.hog.l.forEach((k, i) => { if (this.hog.s[i] <= 0) return; if (k.borta || k.vaken || Math.hypot(k.x - R.x, k.z - R.z) < r + 1.5 || this.hog.s[i] < 1) { if (this.hog.s[i] === 1) this.luft.puff(k.x, .3, k.z, .5, 6, '#ffffff'); this.hog.s[i] = Math.max(0, this.hog.s[i] - dt * 5); this.sattHog(k, i); } });
     // hålet studsar till när det växer
-    this.vax = Math.max(0, (this.vax || 0) - dt * 2.2); const st = 1 + Math.sin(this.vax * PI) * .13, rr = r * st; H.position.set(R.x, 0, R.z); H.scale.set(rr, rr, rr); this.kant.rotation.y = this.kantId === 'jord' ? 0 : this.kant.rotation.y - (R.vx || 0) * dt * .12; HAL.value.set(R.x, R.z, rr, this.genom === false ? 0 : 1);
+    this.vax = Math.max(0, (this.vax || 0) - dt * 2.2); const st = 1 + Math.sin(this.vax * PI) * .13, rr = r * st; H.position.set(R.x, 0, R.z); H.scale.set(rr, rr, rr); this.kant.rotation.y = this.kantId === 'jord' ? 0 : this.kant.rotation.y - (R.vx || 0) * dt * .12; HAL.value.set(R.x, R.z, rr, this.genom ?? 1); this.andra.steg(dt, R);
     // Mumsa tittar upp, duckar när något ramlar och tittar åt det håll man styr
     const M = this.mumsa; let nara = 0; for (const k of R.fysik.vakna) if (k.ryms && k.y < .35 && Math.hypot(k.x - R.x, k.z - R.z) < r * 1.1) nara = Math.max(nara, k.p.k > 2 ? 1 : .55); this.duck += ((nara ? nara : 0) - this.duck) * Math.min(1, dt * (nara ? 14 : 4)); const vx = R.vx / 5, vz = R.vz / 5; this.lx = lerp(this.lx || 0, vx, Math.min(1, dt * 6)); this.lz = lerp(this.lz || 0, vz, Math.min(1, dt * 6));
     const ms = rr * .62; M.g.scale.setScalar(ms); M.g.position.set(R.x + this.lx * rr * .12, -rr * (.5 + this.duck * 1.6) + Math.sin(this.t * 2.4) * rr * .02, R.z - rr * .06 + this.lz * rr * .08); M.g.rotation.set(-.98 - this.lz * .18, this.lx * .45, -this.lx * .1); M.titta(this.lx * 1.2, -this.lz + .4); M.rora(this.t); M.armar.forEach((a, i) => { a.position.y = -.12 + Math.sin(this.t * 3 + i) * .03; });

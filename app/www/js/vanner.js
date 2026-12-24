@@ -79,7 +79,7 @@ export const vanner = {
   async reg(extra) {
     try {
       const minns = { ...(lasJson('reg') || {}) };
-      for (const k of ['namn', 'sprak', 'token', 'rang', 'streak']) if (extra && extra[k] !== undefined) minns[k] = extra[k];
+      for (const k of ['namn', 'sprak', 'token', 'rang', 'streak', 'stad']) if (extra && extra[k] !== undefined) minns[k] = extra[k];
       skriv('reg', JSON.stringify(minns));
       const j = await anrop('POST', '/reg', { ...minns, id: this.id(), sprak: minns.sprak || sprakNu(), tz: tidszon() });
       if (!j || !/^\d{6}$/.test(j.kod || '')) return null;
@@ -158,9 +158,12 @@ export const vanner = {
     } catch { return { ok: false, fel: 'nat' }; }
   },
 
+  // kompisrummet i Storstaden: ropa på kompisarna (push), länken till rummet
+  async ropa() { const j = await anrop('POST', '/rum/ropa', { id: this.id() }); return !!j?.ok; },
+  rumLank() { const k = this.kod(); return k ? `${SERVER}/r/${k}` : null; },
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },
   kodUrLank(text) {
-    const s = String(text ?? ''), m = s.match(/\/v\/(\d{6})(?!\d)/) || s.trim().match(/^(\d{3})[\s-]?(\d{3})$/);
+    const s = String(text ?? ''), m = s.match(/\/[vr]\/(\d{6})(?!\d)/) || s.trim().match(/^(\d{3})[\s-]?(\d{3})$/);
     return m ? (m[2] ? m[1] + m[2] : m[1]) : null;
   },
 };

@@ -73,3 +73,4 @@ Carl: «efter några banor möta på andra hål (bottar och att man ska kunna sp
 - **G3:** stängs appen efter bana 1 fortsätter guiden på Bygg, eller på Spela om något redan är byggt.
 - **G4:** mynten skjuts bara till i första passet. Långa ensamma ord krymps i stället för att brytas. Notiser heter «Alerty» på polska.
 - Prov: `node tools/guidestor.cjs` (även `WEBKIT=1 W=375 H=667`) ska svara ALLT OK före varje bygge.
+- 24 dec: 1.0 (4) VALID och IN_BETA_TESTING, Carl är INSTALLED. Storstaden, kompisrum, andra hål, pånyttfödelse och guiderättningarna. I BALANS (mätt 24 dec 11:41 UTC). Inskicket 1.0 (1) är orört.

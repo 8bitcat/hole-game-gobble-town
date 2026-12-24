@@ -1,7 +1,8 @@
 // En runda: hålet, beställningen, klockan och hjälpmedlen. Ren simulering utan skärm: ny Runda(bana, upp), styr(x, z), steg(dt).
 import { PRYLAR } from './prylar.js';
 import { Kropp, Fysik } from './fysik.js';
-import { RADIE, PLATS, XP, NIVA_XP, FART, KLOCKA, CHILI, KRYMP, HJALP, STJARNGRANS, FORTSATT, UPPG } from './balans.js';
+import { Rivaler } from './rival.js';
+import { rivaler, RADIE, PLATS, XP, NIVA_XP, FART, KLOCKA, CHILI, KRYMP, HJALP, STJARNGRANS, FORTSATT, UPPG } from './balans.js';
 export class Runda {
   constructor(bana, upp = {}, vid = () => {}) {
     this.bana = bana; this.vid = vid; this.v = { fart: 1 + (upp.fart | 0) * UPPG.fart.v, sug: (upp.sug | 0) * UPPG.sug.v, tid: (upp.tid | 0) * UPPG.tid.v };
@@ -11,6 +12,7 @@ export class Runda {
     const par = new Map(); this.saker = bana.saker.map((s) => { const k = new Kropp(PRYLAR[s.id], s.x, s.z, s.vr, s.y); k.guld = !!s.guld; k.last = !!s.last; k.gar = s.gar ? { ...s.gar } : null; par.set(s, k); if (s.pa) { k.ovanpa = par.get(s.pa); (k.ovanpa.barn ||= []).push(k); } return k; });
     this.fysik = new Fysik(this.saker.filter((k) => !k.ovanpa)); for (const k of this.saker) if (k.ovanpa) this.fysik.in(k);
     this.fysik.vidSvald = (k) => this.svalj(k); this.fysik.vidDuns = (k, v) => this.vid('duns', { k, v }); this.is = bana.vand.has('is') ? 1.9 : bana.vand.has('regn') ? 5.5 : 13; this.vind = bana.vand.has('storm') ? 1 : 0; this.sken = bana.vand.has('norrsken') ? 6 : 0; if (bana.vand.has('studs')) this.fysik.studs = .62; this.raket = bana.vand.has('raket') ? 1.6 : 1;
+    const rn = bana.n && !bana.vecka && !bana.dag ? rivaler(bana.n) : 0; this.sjunker = []; this.rival = rn ? new Rivaler(this, rn) : null;
   }
   get storlek() { return Math.min(8, Math.max(1, this.niva + (this.storre > 0 ? HJALP.storre.steg : 0) - (this.krympt > 0 ? 1 : 0))); }
   get andel() { return this.niva >= 8 ? 1 : (this.xp - NIVA_XP[this.niva]) / (NIVA_XP[this.niva + 1] - NIVA_XP[this.niva]); }
@@ -24,7 +26,7 @@ export class Runda {
     if (this.svitT > 0 && (this.svitT -= dt) <= 0) this.svit = 0;
     if (this.sken && this.gang && (this.sken -= dt) <= 0) { this.sken = 11; this.magnet = Math.max(this.magnet, 2.5); this.vid('sken'); }   // norrskenet drar till sig saker var elfte sekund
     const by = this.vind && this.gang ? Math.max(0, Math.sin(this.t * .8)) * .9 : 0; this.by = by;   // stormbyar knuffar hålet åt sidan
-    this.rorHal(dt, this.sx * this.fart + by, this.sz * this.fart); this.ga(dt); this.kann(dt); this.fysik.steg(dt);
+    this.rorHal(dt, this.sx * this.fart + by, this.sz * this.fart); this.ga(dt); this.kann(dt); this.fysik.steg(dt); if (this.rival) this.rival.steg(dt);
     if (!this.slut && this.kvar <= 0) { this.kvar = 0; this.slut = 'tid'; this.vid('slut', this.saknas()); }
   }
   rorHal(dt, mx, mz) {
@@ -51,10 +53,11 @@ export class Runda {
     if (id === 'igelkott') { this.krympt = KRYMP; this.vid('krymp', k); return; } if (id === 'nyckel') { for (const s of this.saker) s.last = false; this.vid('nyckel', k); return; }
     if (k.guld) { this.fynd = id; this.vid('guld', k); return; }
     this.svit++; this.svitT = 1.1; this.lista[id] = (this.lista[id] || 0) + 1; const m = this.mal.find((q) => q.id === id && q.har < q.n); if (m) m.har++; this.vid('svald', { k, m, svit: this.svit });
-    this.xp += XP[k.p.k]; while (this.niva < 8 && this.xp >= NIVA_XP[this.niva + 1]) { this.niva++; this.vid('vaxer', this.niva); }
+    this.oka(XP[k.p.k]);
     if (m && m.har >= m.n) this.vid('malklart', m);
     if (!this.slut && this.mal.every((q) => q.har >= q.n)) { this.slut = 'klar'; const a = this.kvar / this.full; this.stj = a >= STJARNGRANS[0] ? 3 : a >= STJARNGRANS[1] ? 2 : 1; this.vid('klar', this.stj); }
   }
+  oka(xp) { this.xp += xp; while (this.niva < 8 && this.xp >= NIVA_XP[this.niva + 1]) { this.niva++; this.vid('vaxer', this.niva); } }
   hjalp(slag) { if (this.slut || !this.gang || (slag !== 'tid' && this[slag] > 0)) return false; if (slag === 'tid') this.kvar += HJALP.tid.sek; else this[slag] = HJALP[slag].tid; return true; }
   saknas() { return this.mal.filter((m) => m.har < m.n).map((m) => ({ id: m.id, n: m.n - m.har })); }
   mer() { if (this.slut !== 'tid' || this.fortsatt) return false; this.fortsatt = true; this.slut = null; this.kvar = FORTSATT.sek; return true; }

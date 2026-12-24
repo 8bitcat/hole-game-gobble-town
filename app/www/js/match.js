@@ -1,0 +1,73 @@
+// En match i Storstaden: flera hål i samma stad, två och en halv minut. Ren simulering utan skärm. Mot kompisar går samma kod med ett nät (nat.js):
+// var och en räknar sitt eget hål, värdens telefon räknar bottarna, och servern avgör när ett hål äter ett annat.
+import { PRYLAR } from './prylar.js';
+import { Kropp, Fysik } from './fysik.js';
+import { STAD, REB } from './balans.js';
+import { Hal, flytta, sjunk, sjunkSteg, tank } from './hal.js';
+import { slump } from './banor.js';
+// bottarna i en match, lika på alla telefoner: samma frö ger samma namn, kanter och skicklighet
+const A = 'Hungry Speedy Lucky Muddy Sunny Sneaky Happy Mighty Sleepy Bouncy Golden Tiny'.split(' '), O = 'Mole Badger Carrot Apple Pumpkin Teapot Barrel Muffin Turnip Acorn Shovel Lantern'.split(' ');
+export function botar(fro, del, n, { reb = 0, latt = 1, kanter = ['jord'], fran = 1, upptagna = [] } = {}) { const r = slump(fro * 13 + 5), [lo, hi] = STAD.delar[del].botar, ut = [], namn = new Set(upptagna); for (let i = 0; i < n; i++) { let x; do x = A[Math.floor(r() * 12)] + ' ' + O[Math.floor(r() * 12)]; while (namn.has(x)); namn.add(x); ut.push({ slot: fran + i, namn: x, kant: kanter[Math.floor(r() * kanter.length)], typ: 'bott', skicklig: Math.min(1, (n > 1 ? lo + (hi - lo) * i / (n - 1) : hi) * latt + reb * STAD.varre) }); } return ut; }
+export class Match {
+  // spelare: [{ slot, namn, kant, typ: 'jag'|'bott'|'fjarr', skicklig }]; reb = antal pånyttfödelser (bara mot bottar)
+  constructor(stad, spelare, { vid = () => {}, nat = null, vard = true, reb = 0, tid = STAD.tid } = {}) {
+    this.bana = stad; this.vid = vid; this.nat = nat; this.vard = vard; this.kvar = this.full = tid; this.t = 0; this.slut = null; this.gang = true; this.svalda = 0; this.atMarg = STAD.atMarg; this.lugn = 12; this.slump = slump(stad.fro * 31 + 7); this.sjunker = []; this.magnet = this.storre = 0; this.mal = []; this.start = reb && !nat ? REB.start(reb) : 1; this.vaxt = reb && !nat ? 1 + REB.vaxt(reb) : 1;
+    this.saker = stad.saker.map((s, i) => { const k = new Kropp(PRYLAR[s.id], s.x, s.z, s.vr); k.i = i; k.hem = s; return k; }); this.borta = []; this.fysik = new Fysik(this.saker); this.fysik.vidSvald = (k) => this.svalj(k); this.fysik.vidDuns = (k, v) => this.vid('duns', { k, v });
+    const st = this.startplatser(spelare.length); this.halar = spelare.map((s, i) => { const h = new Hal({ ...s, x: st[i][0], z: st[i][1] }); h.niva = h.typ === 'jag' ? this.start : 1; h.xp = STAD.niva[h.niva]; h.r = STAD.radie[h.niva]; h.skydd = STAD.skydd + 2; h.tx = h.x; h.tz = h.z; return h; }); this.jag = this.halar.find((h) => h.typ === 'jag') || this.halar[0]; this.ny = new Map(); this.sandT = 0;
+  }
+  // jämnt utspridda korsningar; samma ordning på alla telefoner
+  startplatser(n) { const l = this.bana.starter, N = this.bana.N, steg = Math.max(1, Math.floor((N + 1) * (N + 1) / n)), fo = this.bana.fro % l.length, ut = []; for (let i = 0; i < n; i++) { let b = null, bv = -1; for (let q = 0; q < l.length; q++) { const p = l[(q * steg + fo) % l.length], p2 = l[(q + fo) % l.length]; for (const c of [p, p2]) { const v = ut.length ? Math.min(...ut.map((u) => Math.abs(u[0] - c[0]) + Math.abs(u[1] - c[1]))) : 1e3 - Math.abs(Math.abs(c[0]) + Math.abs(c[1]) - this.bana.B) - c[1] * .3; if (v > bv + .01) { bv = v; b = c; } } } ut.push(b); } return ut; }
+  // samma namn som i Runda, så att ritningen och tummen fungerar likadant
+  get x() { return this.jag.x; } get z() { return this.jag.z; } get r() { return this.jag.r; } get vx() { return this.jag.vx; } get vz() { return this.jag.vz; } get niva() { return this.jag.niva; } get storlek() { return this.jag.niva; }
+  get andel() { return andel(this.jag); }
+  get plats() { return this.stallning().indexOf(this.jag) + 1; }
+  stallning() { return [...this.halar].sort((a, b) => b.xp - a.xp || a.slot - b.slot); }
+  styr(x, z) { const l = Math.hypot(x, z), H = this.jag; H.sx = l > 1 ? x / l : x; H.sz = l > 1 ? z / l : z; }
+  rusa(H = this.jag) { if (H.rusVila > 0 || !H.lever || this.slut) return false; H.rus = STAD.rus.tid; H.rusVila = STAD.rus.vila; if (H === this.jag) this.vid('rus', H); return true; }
+  ryms(k, H = this.jag) { return k.p.k <= H.niva && k.r <= STAD.plats[H.niva] + .001; }
+  vill(H, k) { const v = STAD.xp[k.p.k]; return Math.min(v, STAD.xp[H.niva] * 1.5) + .4; }
+  steg(dt) {
+    if (this.slut) { this.fysik.steg(dt); sjunkSteg(this, dt); return; } this.t += dt; this.kvar = Math.max(0, this.kvar - dt);
+    for (const H of this.halar) this.hal(H, dt); this.moten(); this.igen(); this.fysik.steg(dt); sjunkSteg(this, dt); if (this.nat) this.sand(dt);
+    if (this.kvar <= 0) { this.slut = 'klar'; if (this.nat) this.sand(0, true); this.vid('slut'); }
+  }
+  egen(H) { return H.typ === 'jag' || (H.typ === 'bott' && this.vard); }
+  hal(H, dt) {
+    if (H.dod > 0) { if ((H.dod -= dt) <= 0) { H.dod = 0; if (this.egen(H)) this.upp(H); else H.dod = .001; } return; }
+    H.skydd = Math.max(0, H.skydd - dt); H.rus = Math.max(0, H.rus - dt); H.rusVila = Math.max(0, H.rusVila - dt); H.vax = Math.max(0, H.vax - dt * 2.2); const g = STAD.radie[H.niva]; H.r += (g - H.r) * Math.min(1, dt * 6);
+    if (!this.egen(H)) { const f = Math.min(1, dt * 9), x = H.x, z = H.z; if (Math.hypot(H.tx - H.x, H.tz - H.z) > 25) { H.x = H.tx; H.z = H.tz; } else { H.tx += (H.tvx || 0) * dt; H.tz += (H.tvz || 0) * dt; H.x += (H.tx - H.x) * f; H.z += (H.tz - H.z) * f; } H.vx = (H.x - x) / dt; H.vz = (H.z - z) / dt; return; }
+    if (H.typ === 'bott') { H.villRusa = 0; tank(this, H, dt); if (H.villRusa && H.skicklig > .4) this.rusa(H); }
+    const v = STAD.fart(H.niva) * (H.rus > 0 ? STAD.rus.k : 1) * (H.typ === 'bott' ? .8 + H.skicklig * .2 : 1), [ux, uz] = flytta(H, this.bana, dt, H.sx * v, H.sz * v), F = this.fysik.hal, jag = H === this.jag; if (jag) { F.x = H.x; F.z = H.z; F.r = H.r; F.vx = ux; F.vz = uz; }
+    for (const k of this.fysik.nara(H.x, H.z, H.r + 2.6)) {
+      if (k.borta || k.svald) continue; const dx = H.x - k.x, dz = H.z - k.z, d2 = dx * dx + dz * dz, n = H.r + .3 + k.r * .25; if (d2 > n * n) continue; const d = Math.sqrt(d2), ryms = this.ryms(k, H);
+      if (!ryms) { if (jag) { k.ryms = false; if (!(k.skaktT > this.t - .7)) this.vid('stor', k); k.skaktT = this.t; k.skakar = 1; } continue; }
+      if (jag && k.p.k > H.niva - 4 && this.fysik.vakna.length < 46) { k.ryms = true; if (d < H.r * (k.klot ? 1 : .98) + (k.klot ? 0 : k.r * .25) && !k.vaken) this.fysik.vack(k); } else if (d < H.r * .92 && (jag || !(H.vantT > this.t))) { sjunk(this, k, H); this.fick(H, k); if (!jag) H.vantT = this.t + STAD.tugg(H.skicklig) * (.5 + .1 * k.p.k); }
+    }
+  }
+  svalj(k) { this.fick(this.jag, k); }
+  // småsaker växer ut igen, så att även den som är liten har något att äta
+  igen() { const b = this.borta[0], G = STAD.igen; if (!b || b.t > this.t) return; this.borta.shift(); const k = b.k, h = k.hem; if (!k.borta || this.halar.some((o) => Math.hypot(o.x - h.x, o.z - h.z) < o.r + G.nara)) { b.t = this.t + 4; this.borta.push(b); return; } k.x = h.x; k.z = h.z; k.y = k.h / 2; k.qx = k.qz = 0; k.qy = Math.sin(h.vr / 2); k.qw = Math.cos(h.vr / 2); k.vx = k.vy = k.vz = k.wx = k.wy = k.wz = 0; k.borta = k.svald = k.vaken = false; k.faller = null; k.kil = k.lugn = 0; k.rord = 1; k.in = 0; this.fysik.in(k); }
+  fick(H, k) {
+    H.tagna = (H.tagna || 0) + 1; if (k.p.k <= STAD.igen.klass) this.borta.push({ k, t: this.t + STAD.igen.tid }); H.xp += STAD.xp[k.p.k] * (H === this.jag ? this.vaxt : H.typ === 'bott' ? STAD.bott(H.skicklig) : 1); if (H === this.jag) { this.svalda++; this.vid('at', k); } if (this.nat && this.egen(H)) { if (!this.ny.has(H.slot)) this.ny.set(H.slot, []); this.ny.get(H.slot).push(k.i); } this.vaxer(H);
+  }
+  vaxer(H) { while (H.niva < STAD.max && H.xp >= STAD.niva[H.niva + 1]) { H.niva++; H.vax = 1; if (H === this.jag) this.vid('vaxer', H.niva); } while (H.niva > 1 && H.xp < STAD.niva[H.niva]) H.niva--; }
+  // hål som möts: det större äter det mindre
+  moten() {
+    for (const a of this.halar) { if (!a.lever || a.skydd > 0 || !this.egen(a)) continue; for (const b of this.halar) { if (a === b || !b.lever || b.skydd > 0 || a.r < b.r * STAD.atMarg || a.niva <= b.niva) continue; if (Math.hypot(a.x - b.x, a.z - b.z) > a.r * STAD.atNara) continue; if (this.nat) { if (!(b.fragad > this.t - 1)) { b.fragad = this.t; this.nat.at(b.slot, a.slot); } } else this.uppaten(b, a); } }
+  }
+  uppaten(b, a) {
+    if (!b.lever) return; const v = Math.max(STAD.minst, Math.round(b.xp * STAD.vinst)); a.atna++; b.aten = (b.aten || 0) + 1; if (this.egen(a)) { a.xp += v; this.vaxer(a); } if (this.egen(b)) b.xp = Math.round(b.xp * (1 - STAD.tapp)); b.dod = STAD.bort; b.dodAv = a; b.sx = b.sz = b.rus = 0; b.jagar = b.mal = null; b.dx = b.x; b.dz = b.z; b.dr = b.r; this.vaxer(b); this.vid('uppaten', { b, a, v });
+  }
+  upp(H) { // tillbaka på en korsning långt från större hål
+    let b = null, bv = -1; for (const [x, z] of this.bana.starter) { let v = 60; for (const o of this.halar) if (o !== H && o.lever) v = Math.min(v, Math.hypot(o.x - x, o.z - z) - o.r); v += this.slump() * 12; if (v > bv) { bv = v; b = [x, z]; } } H.x = H.tx = b[0]; H.z = H.tz = b[1]; H.vx = H.vz = 0; H.skydd = STAD.skydd; H.r = STAD.radie[H.niva] * .3; if (H === this.jag) this.vid('tillbaka');
+  }
+  // ---------- nätet ----------
+  paket(H) { const a = this.ny.get(H.slot); this.ny.delete(H.slot); const q = (v) => Math.round(v * 100) / 100, p = [H.slot, q(H.x), q(H.z), q(H.vx), q(H.vz), Math.round(H.xp), H.lever ? H.skydd > 0 ? 2 : 1 : 0]; if (a?.length) p.push(a); return p; }
+  sand(dt, nu) { this.sandT -= dt; if (this.sandT > 0 && !nu) return; this.sandT = .16; this.nat.lage(this.halar.filter((h) => this.egen(h)).map((h) => this.paket(h))); }
+  // andras lägen
+  fran(l) { for (const [slot, x, z, vx, vz, xp, lever, at] of l) { const H = this.halar.find((h) => h.slot === slot); if (!H || this.egen(H)) continue; if (H.dod > 0 && lever) { H.dod = 0; H.x = x; H.z = z; H.r = STAD.radie[H.niva] * .3; } H.tx = x; H.tz = z; H.tvx = vx; H.tvz = vz; H.xp = xp; H.skydd = lever === 2 ? .5 : 0; this.vaxer(H); if (at) for (const i of at) { const k = this.saker[i]; if (k && !k.svald && !k.borta) { sjunk(this, k, H); if (k.p.k <= STAD.igen.klass) this.borta.push({ k, t: this.t + STAD.igen.tid }); } } } }
+  franAt(v, s) { const b = this.halar.find((h) => h.slot === v), a = this.halar.find((h) => h.slot === s); if (b && a) this.uppaten(b, a); }
+  // någon tappade kontakten: hålet blir en bott som värden styr
+  lamnat(slot, vard) { this.vard = vard; const H = this.halar.find((h) => h.slot === slot); if (H && H.typ === 'fjarr') { H.typ = 'bott'; H.skicklig = .5; if (H.dod > 0) H.dod = Math.max(H.dod, .1); } }
+}
+export const andel = (H) => (H.niva >= STAD.max ? 1 : (H.xp - STAD.niva[H.niva]) / (STAD.niva[H.niva + 1] - STAD.niva[H.niva]));
