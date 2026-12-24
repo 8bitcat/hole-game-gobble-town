@@ -31,6 +31,7 @@ export function sakMat({ guld, ...extra } = {}) {
       if (vW.y < 0.) diffuseColor.rgb *= clamp(1. + vW.y * .5 / uHal.z, .2, 1.);
       if (uHal.w > .5 && vW.y > .3 && vW.z - uHal.y > uHal.z * 1.12) { vec3 h = vec3(uHal.x, 0., uHal.y), d = normalize(uKam - h), v = vW - h; float a = length(v - d * dot(v, d)); if (a < uHal.z * 1.25 + .3) { vec2 f = mod(gl_FragCoord.xy, 4.); if (mod(f.x + f.y, 2.) < 1. || a < uHal.z * .95 + .2 && mod(f.x, 2.) < 1.) discard; } }`);
   };
+  m.customProgramCacheKey = () => 'sak' + (guld ? 1 : 0);   // annars delar guldet och det vanliga materialet program
   return m;
 }
 export const MAT = sakMat(), GULDMAT = sakMat({ emissive: '#5a3600', guld: true });
