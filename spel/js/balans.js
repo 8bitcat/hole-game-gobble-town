@@ -83,6 +83,11 @@ export const STAD = {
   rus: { k: 1.65, tid: 1.4, vila: 7 },                                  // rusning: fart gånger k i tid sekunder, sedan vila
   atMarg: 1.12, atNara: .8, vinst: .35, minst: 14, tapp: .4, bort: 3, skydd: 3.5,   // äta ett annat hål: så mycket större, så nära; vinsten är en del av den andras poäng
   bott: (s) => .55 + .5 * s, tugg: (s) => .28 - .2 * s,                 // bottarnas tillväxt och hur länge de tuggar efter skicklighet
+  rush: { tid: 30, ggr: 2 },                                            // guldrush: de sista sekunderna ger kvarteret i mitten dubbelt
+  lag: { vinst: 2, forlust: 4 },                                        // lag två mot två: belönas som den här placeringen
+  // jättehålet, en gång om dagen: gruppen växer tills jätten krymper, sedan gäller det att äta den. mal = gruppens samlade poäng, kronor = bonus till alla
+  jatte: { niva: 9, liten: 2, fart: .85, mal: [800, 2000, 3000, 5500, 6500, 7500, 7500, 7500], kronor: 5 },
+  spoke: .4,                                                            // så ofta hålet spelas in till en utmaning, i sekunder
   igen: { klass: 5, tid: 24, nara: 7 },                                 // små saker kommer tillbaka när inget hål är nära
   // stadsdelarna: kronor som krävs, kvarter per sida, antal hål och hur duktiga bottarna är
   delar: [
@@ -97,6 +102,8 @@ export const STAD = {
   mynt: [1, .75, .6, .45, .35, .3, .3, .3],                             // andel av en vanlig banas mynt
   varre: .03,                                                           // så mycket skickligare blir bottarna per pånyttfödelse
 };
+// ----- tre stadsuppdrag om dagen: ett ur varje grupp -----
+export const SUPP = { mynt: 60, kronor: 2, grupper: [[['bil', 5], ['trad', 8], ['hus', 3], ['sak', 120]], [['hal', 2], ['topp', 1], ['guld', 10]], [['matcher', 2], ['niva', 7], ['rusa', 6]]] };
 // ----- pånyttfödelsen: börja om i staden med en bonus som aldrig försvinner -----
 export const REB = {
   krav: (n) => 240 + 60 * Math.min(n, 10), max: 99,

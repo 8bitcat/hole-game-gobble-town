@@ -80,6 +80,24 @@ const TEXT = {
     id: (n, k) => { const s = sek(k); return `${n} menyelesaikan pesanan hari ini dalam ${s} detik. Bisakah lubangmu lebih cepat?`; },
     ms: (n, k) => { const s = sek(k); return `${n} menyiapkan pesanan hari ini dalam ${s} saat. Bolehkah lubang anda lebih pantas?`; },
   },
+  // en utmaning: {namn} har sparat sitt hål
+  utm: {
+    en: (n, p) => `${n} challenges you in the Big City. Beat ${p} points!`,
+    sv: (n, p) => `${n} utmanar dig i Storstaden. Slå ${p} poäng!`,
+    de: (n, p) => `${n} fordert dich in der Großstadt heraus. Schlag ${p} Punkte!`,
+    fr: (n, p) => `${n} te défie dans la grande ville. Bats ${p} points !`,
+    es: (n, p) => `${n} te reta en la gran ciudad. ¡Supera ${p} puntos!`,
+    it: (n, p) => `${n} ti sfida nella grande città. Batti ${p} punti!`,
+    pt: (n, p) => `${n} desafia você na cidade grande. Passe de ${p} pontos!`,
+    nl: (n, p) => `${n} daagt je uit in de grote stad. Versla ${p} punten!`,
+    da: (n, p) => `${n} udfordrer dig i Storbyen. Slå ${p} point!`,
+    nb: (n, p) => `${n} utfordrer deg i Storbyen. Slå ${p} poeng!`,
+    fi: (n, p) => `${n} haastaa sinut Suurkaupungissa. Voita ${p} pistettä!`,
+    pl: (n, p) => `${n} rzuca ci wyzwanie w Wielkim mieście. Pobij ${p} punktów!`,
+    tr: (n, p) => `${n} Büyük Şehir’de sana meydan okuyor. ${p} puanı geç!`,
+    id: (n, p) => `${n} menantangmu di Kota Besar. Kalahkan ${p} poin!`,
+    ms: (n, p) => `${n} mencabar anda di Bandar Besar. Kalahkan ${p} mata!`,
+  },
   // rop från kompisrummet: {namn} väntar i Storstaden
   rum: {
     en: (n) => `${n} is waiting for you in the Big City. Come and gobble!`,
@@ -192,7 +210,7 @@ async function apnsJwt(env) {
   jwt = `${h}.${k}.${b64u(sig)}`; jwtT = s;
   return jwt;
 }
-const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack', rum: 'rum' }; // appen öppnar dagens för allt utom tack
+const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack', rum: 'rum', utm: 'utm' }; // appen öppnar dagens för allt utom tack
 async function skickaPush(env, token, body, typ, extra = {}) {
   if (!env.APNS_KEY) return { status: 0, reason: 'ingen APNS_KEY' };
   try {
@@ -224,6 +242,10 @@ async function rumPush(env, namn, kod, lista) {
   const bort = lista.filter((p, i) => borta(res[i])).map((p) => p.token);
   if (bort.length) await hubOf(env).glomToken(bort);
 }
+async function utmPush(env, namn, xp, nr, p) {
+  const r = await skickaPush(env, p.token, text('utm', p.sprak, namn, xp), 'utm', { utm: nr });
+  if (borta(r)) await hubOf(env).glomToken([p.token]);
+}
 async function tackPush(env, p) {
   const r = await skickaPush(env, p.token, text('tack', p.sprak, p.namn, p.guld), 'tack');
   if (borta(r)) await hubOf(env).glomToken([p.token]);
@@ -238,7 +260,7 @@ async function tillbaka(env, nu, hub = hubOf(env)) {
   if (bort.length) await hub.glomToken(bort);
 }
 
-function landning(kod, rum = false) {
+function landning(kod, rum = false, slag = rum ? 'r' : 'v') {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-itunes-app" content="app-id=${APP_ID}"><meta name="robots" content="noindex"><title>Hole Game: Gobble Town</title>
 <style>html,body{height:100%;margin:0}body{background:linear-gradient(180deg,#8fd3f4 0%,#ffe2b8 100%);color:#4a2a4f;font:700 18px/1.45 ui-rounded,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
@@ -246,13 +268,20 @@ main{padding:30px 24px;max-width:340px;background:#fff8ec;border-radius:26px;mar
 .kod{font:800 36px/1 ui-rounded,system-ui,sans-serif;letter-spacing:6px;color:#c2456b;margin:0 0 26px}
 a.knapp{display:block;background:#ff7a59;color:#4a1420;text-decoration:none;font-weight:800;padding:16px 20px;border-radius:18px;margin:0 0 18px;box-shadow:0 5px 0 #c94f34}
 a.lank{color:#6a3f8f;font-size:15px}</style></head><body><main>
-<h1>Hole Game: Gobble Town</h1><p>${rum ? 'A friend is waiting for you in the Big City. Open the game, join the match and see who becomes the biggest hole!' : 'A friend wants to race you. Add their code, steer your hole through today’s town and see who fills the order fastest!'}</p>
-<div class="kod">${kod}</div>
-<a class="knapp" href="gobbletown://${rum ? 'r' : 'v'}/${kod}">Open Gobble Town</a>
+<h1>Hole Game: Gobble Town</h1><p>${slag === 'u' ? 'A friend challenges you! Meet their hole in the Big City and see if you can grow bigger.' : rum ? 'A friend is waiting for you in the Big City. Open the game, join the match and see who becomes the biggest hole!' : 'A friend wants to race you. Add their code, steer your hole through today’s town and see who fills the order fastest!'}</p>
+${slag === 'u' ? '' : `<div class="kod">${kod}</div>`}
+<a class="knapp" href="gobbletown://${slag}/${kod}">Open Gobble Town</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
 </main></body></html>`;
 }
 
+const UTM_RE = /^[a-z0-9]{10}$/;
+// bara tal i inspelningen, och aldrig fler än en match ger
+function utmaning(d) {
+  const p = d.p; if (!Array.isArray(p) || p.length < 5 || p.length > 420) return null; const tal = (v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e7;
+  for (const r of p) { if (!Array.isArray(r) || r.length < 7 || r.length > 8) return null; for (let i = 0; i < 7; i++) if (!tal(r[i])) return null; if (r[7] !== undefined && !(Array.isArray(r[7]) && r[7].length < 200 && r[7].every((v) => Number.isInteger(v) && v >= 0 && v < 20000))) return null; }
+  return { d: heltal(d.d, 0, 7), fro: heltal(d.fro, 1, 9999999), xp: heltal(d.xp, 0, 9999999), reb: heltal(d.reb, 0, 99), vinter: d.vinter ? 1 : 0, sv: heltal(d.sv, 0, 999), kant: /^[a-z]{2,12}$/.test(d.kant) ? d.kant : 'jord', p };
+}
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), C = cors(req), sok = url.pathname.replace(/\/+$/, '') || '/';
@@ -268,6 +297,12 @@ export default {
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
         return new Response(landning(kod, sok[1] === 'r'), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
       }
+      if (sok.startsWith('/u/')) {
+        const nr = sok.slice(3);
+        if (!UTM_RE.test(nr)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+        return new Response(landning(nr, true, 'u'), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+      }
+      if (sok.startsWith('/utm/')) return svar(UTM_RE.test(sok.slice(5)) ? await hub.utmLas(sok.slice(5), nu) : { ok: false, fel: 'nr' });
       if (sok === '/handelse') return svar(handelse(env));
       if (sok === '/vanner') {
         const id = url.searchParams.get('id') || '', dag = url.searchParams.get('dag') || '';
@@ -279,7 +314,7 @@ export default {
     if (req.method !== 'POST') return svar({ ok: false, fel: 'metod' }, 405);
 
     let d;
-    try { const t = await req.text(); if (t.length > 4000) return svar({ ok: false, fel: 'för stort' }, 413); d = JSON.parse(t); } catch { return svar({ ok: false, fel: 'trasig JSON' }, 400); }
+    try { const t = await req.text(); if (t.length > (sok === '/utm' ? 60000 : 4000)) return svar({ ok: false, fel: 'för stort' }, 413); d = JSON.parse(t); } catch { return svar({ ok: false, fel: 'trasig JSON' }, 400); }
     if (!d || typeof d !== 'object' || Array.isArray(d)) return svar({ ok: false, fel: 'trasig JSON' }, 400);
     const test = !!env.TEST_NYCKEL && typeof d.nyckel === 'string' && d.nyckel === env.TEST_NYCKEL;
 
@@ -339,6 +374,17 @@ export default {
       if (r.push.length) ctx.waitUntil(rumPush(env, r.namn, r.kod, r.push));
       return svar({ ok: true, antal: r.push.length });
     }
+    // utmaningen: ett sparat hål som en kompis (till) eller vem som helst med länken möter senare
+    if (sok === '/utm') {
+      const u = utmaning(d); if (!u) return svar({ ok: false, fel: 'trasig utmaning' }, 400);
+      const r = await hub.utmNy(id, u, String(d.till ?? '').replace(/\D/g, ''), nu);
+      if (r.push && !(test && d.torr)) ctx.waitUntil(utmPush(env, r.namn, u.xp, r.nr, r.push));
+      return svar(test && d.torr ? { ...r, push: r.push && text('utm', r.push.sprak, r.namn, u.xp) } : { ok: r.ok, fel: r.fel, nr: r.nr });
+    }
+    if (sok === '/utm/svar') return svar(UTM_RE.test(String(d.nr)) ? await hub.utmSvar(id, d.nr, heltal(d.xp, 0, 9999999), nu) : { ok: false, fel: 'nr' });
+    if (sok === '/utm/mina') return svar(await hub.utmMina(id, nu));
+    // veckoligan: veckans kronor, höjs men sänks aldrig
+    if (sok === '/liga') return svar(await hub.liga(id, heltal(d.v, 0, 99999), d.kr == null ? null : heltal(d.kr, 0, 5000), nu));
     if (sok === '/dag') {
       const dag = String(d.dag || '');
       if (!dagOk(dag, nu)) return svar({ ok: false, fel: 'dag' });
@@ -396,7 +442,12 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));
       CREATE TABLE IF NOT EXISTS tack (nr INTEGER PRIMARY KEY AUTOINCREMENT, till TEXT NOT NULL, fran TEXT NOT NULL, namn TEXT NOT NULL,
         klass TEXT NOT NULL, hjalte TEXT, guld INTEGER NOT NULL, t INTEGER NOT NULL, hamtad INTEGER NOT NULL DEFAULT 0);
-      CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);`);
+      CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);
+      CREATE TABLE IF NOT EXISTS utm (nr TEXT PRIMARY KEY, fran TEXT NOT NULL, till TEXT, t INTEGER NOT NULL, xp INTEGER NOT NULL, d INTEGER NOT NULL, data TEXT NOT NULL);
+      CREATE INDEX IF NOT EXISTS utm_fran ON utm (fran, t);
+      CREATE INDEX IF NOT EXISTS utm_till ON utm (till, t);
+      CREATE TABLE IF NOT EXISTS utmsvar (nr TEXT NOT NULL, kod TEXT NOT NULL, xp INTEGER NOT NULL, t INTEGER NOT NULL, sett INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (nr, kod));
+      CREATE TABLE IF NOT EXISTS liga (kod TEXT NOT NULL, v INTEGER NOT NULL, kr INTEGER NOT NULL, PRIMARY KEY (kod, v));`);
     // Storstaden (dec 2026): stad = pånyttfödelser × 10 000 + kronor, rum_t = kompisrummet öppet sedan, rpush = senaste ropet till spelaren
     const har = new Set(this.rader('PRAGMA table_info(spelare)').map((k) => k.name));
     for (const k of ['stad', 'rum_t', 'rpush']) if (!har.has(k)) this.sql.exec(`ALTER TABLE spelare ADD COLUMN ${k} INTEGER`);
@@ -505,6 +556,37 @@ export class Hub extends DurableObject {
     }
     return { ok: true, kod: jag.kod, namn: jag.namn, push };
   }
+  // ---- utmaningar: högst 12 sparade hål per spelare, i 14 dagar ----
+  utmNy(id, u, till, nu) {
+    const jag = this.jag(id, nu); if (!jag) return { ok: false, fel: 'id' };
+    if (till && !this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, till)) return { ok: false, fel: 'van' };
+    const gamla = this.rader('SELECT nr FROM utm WHERE t < ? UNION SELECT nr FROM (SELECT nr FROM utm WHERE fran = ? ORDER BY t DESC LIMIT -1 OFFSET 11)', nu - 14 * DAG, jag.kod);
+    for (const { nr } of gamla) { this.sql.exec('DELETE FROM utm WHERE nr = ?', nr); this.sql.exec('DELETE FROM utmsvar WHERE nr = ?', nr); }
+    const b = new Uint8Array(10); crypto.getRandomValues(b); const nr = [...b].map((v) => 'abcdefghjkmnpqrstuvwxyz23456789'[v % 31]).join('');
+    this.sql.exec('INSERT INTO utm (nr, fran, till, t, xp, d, data) VALUES (?, ?, ?, ?, ?, ?, ?)', nr, jag.kod, till || null, nu, u.xp, u.d, JSON.stringify(u));
+    const m = till && this.rad('SELECT id, token, sprak, tz, rpush FROM spelare WHERE kod = ?', till); let push = null;
+    if (m?.token && !tyst(nu, m.tz) && !(m.rpush && nu - m.rpush < 30 * MIN)) { this.sql.exec('UPDATE spelare SET rpush = ? WHERE id = ?', nu, m.id); push = { token: m.token, sprak: m.sprak }; }
+    return { ok: true, nr, namn: jag.namn, push };
+  }
+  utmLas(nr, nu) { const r = this.rad('SELECT u.fran, u.data, s.namn FROM utm u JOIN spelare s ON s.kod = u.fran WHERE u.nr = ? AND u.t > ?', nr, nu - 14 * DAG); return r ? { ok: true, nr, kod: r.fran, namn: r.namn, ...JSON.parse(r.data) } : { ok: false, fel: 'nr' }; }
+  utmSvar(id, nr, xp, nu) {
+    const jag = this.jag(id, nu), u = this.rad('SELECT fran, xp FROM utm WHERE nr = ?', nr); if (!jag) return { ok: false, fel: 'id' }; if (!u || u.fran === jag.kod) return { ok: false, fel: 'nr' };
+    const f = this.rad('SELECT xp FROM utmsvar WHERE nr = ? AND kod = ?', nr, jag.kod); if (!f) this.sql.exec('INSERT INTO utmsvar (nr, kod, xp, t) VALUES (?, ?, ?, ?)', nr, jag.kod, xp, nu); else if (xp > f.xp) this.sql.exec('UPDATE utmsvar SET xp = ?, t = ?, sett = 0 WHERE nr = ? AND kod = ?', xp, nu, nr, jag.kod);
+    return { ok: true };
+  }
+  // till: utmaningar jag inte har svarat på. svar: nya svar på mina, visas en gång
+  utmMina(id, nu) {
+    const jag = this.jag(id, nu, false); if (!jag) return { ok: false, fel: 'id', till: [], svar: [] };
+    const till = this.rader('SELECT u.nr, u.xp, u.d, s.namn FROM utm u JOIN spelare s ON s.kod = u.fran WHERE u.till = ? AND u.t > ? AND NOT EXISTS (SELECT 1 FROM utmsvar v WHERE v.nr = u.nr AND v.kod = ?) ORDER BY u.t DESC LIMIT 5', jag.kod, nu - 14 * DAG, jag.kod);
+    const svar = this.rader('SELECT v.nr, v.kod, v.xp, u.xp AS mitt, s.namn FROM utm u JOIN utmsvar v ON v.nr = u.nr JOIN spelare s ON s.kod = v.kod WHERE u.fran = ? AND v.sett = 0 ORDER BY v.t LIMIT 10', jag.kod);
+    for (const s of svar) this.sql.exec('UPDATE utmsvar SET sett = 1 WHERE nr = ? AND kod = ?', s.nr, s.kod); return { ok: true, till, svar };
+  }
+  liga(id, v, kr, nu) {
+    const jag = this.jag(id, nu, false); if (!jag) return { ok: false, fel: 'id', liga: [] };
+    if (kr > 0 && kr > (this.rad('SELECT kr FROM liga WHERE kod = ? AND v = ?', jag.kod, v)?.kr || 0)) this.sql.exec('INSERT OR REPLACE INTO liga (kod, v, kr) VALUES (?, ?, ?)', jag.kod, v, kr);
+    const l = this.rader('SELECT s.kod, s.namn, l.kr FROM liga l JOIN spelare s ON s.kod = l.kod WHERE l.v = ? AND (l.kod = ? OR l.kod IN (SELECT b FROM vanner WHERE a = ?)) ORDER BY l.kr DESC, l.rowid LIMIT 31', v, jag.kod, jag.kod);
+    return { ok: true, kod: jag.kod, liga: l };
+  }
   // dagens resultat: poängen (stjarnor) höjs men sänks aldrig samma dag.
   // Kompispushen går första gången i dag som beställningen klaras.
   dag(id, p, nu) {
@@ -569,6 +651,9 @@ export class Hub extends DurableObject {
     if (r) {
       this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod);
       this.sql.exec('DELETE FROM tack WHERE till = ? OR fran = ?', r.kod, r.kod);
+      this.sql.exec('DELETE FROM utmsvar WHERE kod = ? OR nr IN (SELECT nr FROM utm WHERE fran = ?)', r.kod, r.kod);
+      this.sql.exec('DELETE FROM utm WHERE fran = ? OR till = ?', r.kod, r.kod);
+      this.sql.exec('DELETE FROM liga WHERE kod = ?', r.kod);
       this.sql.exec('DELETE FROM spelare WHERE id = ?', id);
     }
     return { ok: true };
@@ -579,6 +664,9 @@ export class Hub extends DurableObject {
     this.sql.exec('DELETE FROM vanner WHERE a IN (SELECT kod FROM spelare WHERE sedd < ?) OR b IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
     this.sql.exec('DELETE FROM tack WHERE till IN (SELECT kod FROM spelare WHERE sedd < ?) OR fran IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
     this.sql.exec('DELETE FROM spelare WHERE sedd < ?', nu - GLOM);
+    this.sql.exec('DELETE FROM utmsvar WHERE nr IN (SELECT nr FROM utm WHERE t < ?)', nu - 14 * DAG);
+    this.sql.exec('DELETE FROM utm WHERE t < ?', nu - 14 * DAG);
+    this.sql.exec('DELETE FROM liga WHERE v < ?', Math.floor((nu / DAG + 3) / 7) - 6);
     this.sql.exec('DELETE FROM tack WHERE hamtad = 1 AND t < ?', nu - 2 * DAG);
   }
   // kom tillbaka: steg 1 efter 3 dagar utan besök, steg 2 efter 7, steg 3 efter 14, sedan tyst.
@@ -614,13 +702,13 @@ async function rumIn(req, env, kod, url, nu) {
   return env.HUB.get(env.HUB.idFromName('rum:' + kod)).fetch(new Request(u, { headers: req.headers }));
 }
 class Rum {
-  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.at = new Map(); }
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.at = new Map(); this.min = new Map(); }
   alla() { return this.ctx.getWebSockets().map((w) => ({ w, a: w.deserializeAttachment() })).filter((x) => x.a && !x.a.borta && x.w.readyState === 1).sort((p, q) => p.a.ord - q.a.ord); }
   satt(x, o) { Object.assign(x.a, o); x.w.serializeAttachment(x.a); }
   skicka(x, o) { try { x.w.send(typeof o === 'string' ? o : JSON.stringify(o)); } catch { /* stängd */ } }
   imatch(l, nu = Date.now()) { return l.filter((x) => x.a.slot >= 0 && x.a.slutT > nu); }
   agare(l) { return Math.max(0, l.findIndex((x) => x.a.kod === x.a.rum)); }
-  rum() { const l = this.alla(), ag = this.agare(l), sp = l.map(({ a }) => ({ namn: a.namn, kant: a.kant, reb: a.reb, kod: a.kod })), pagar = this.imatch(l).length > 0; l.forEach((x, du) => this.skicka(x, { t: 'rum', sp, du, agare: ag, del: l[ag].a.del || 0, pagar })); }
+  rum() { const l = this.alla(), ag = this.agare(l), sp = l.map(({ a }) => ({ namn: a.namn, kant: a.kant, reb: a.reb, kod: a.kod })), pagar = this.imatch(l).length > 0; l.forEach((x, du) => this.skicka(x, { t: 'rum', sp, du, agare: ag, del: l[ag].a.del || 0, lag: l[ag].a.lag || 0, pagar })); }
   async fetch(req) {
     const q = new URL(req.url).searchParams, l = this.alla(), kod = q.get('kod');
     for (const x of l) if (x.a.kod === kod) { this.satt(x, { borta: 1 }); try { x.w.close(1000, 'ny'); } catch { /* redan stängd */ } this.gick(x.a); } // samma spelare igen: den gamla anslutningen lämnar
@@ -636,13 +724,15 @@ class Rum {
     if (m[0] === '[') { if (jag.a.slutT > nu) for (const x of this.imatch(l, nu)) if (x.w !== w) this.skicka(x, m); return; }
     let d; try { d = JSON.parse(m); } catch { return; }
     if (d.t === 'at') { if (jag.a.slutT <= nu || !Number.isInteger(d.v) || !Number.isInteger(d.s) || d.v === d.s || nu - (this.at.get(d.v) || 0) < 4000 || nu - (this.at.get(d.s) || 0) < 1500) return; this.at.set(d.v, nu); for (const x of this.imatch(l, nu)) this.skicka(x, { t: 'at', v: d.v, s: d.s }); return; }
+    if (d.t === 'min') { if (jag.a.slutT > nu && Number.isInteger(d.v) && d.v >= 0 && d.v < 4 && nu - (this.min.get(jag.a.slot) || 0) > 1500) { this.min.set(jag.a.slot, nu); for (const x of this.imatch(l, nu)) if (x.w !== w) this.skicka(x, { t: 'min', s: jag.a.slot, v: d.v }); } return; }
     if (d.t === 'slut') { this.satt(jag, { slot: -1, slutT: 0, vard: 0 }); this.rum(); return; }
     if (d.t === 'gomd') { this.satt(jag, { gomd: d.v ? 1 : 0 }); if (d.v && jag.a.vard) this.nyVard(l, jag, -1); return; }
     if (l[this.agare(l)].w !== w || this.imatch(l, nu).length) return;
-    if (d.t === 'del') { this.satt(jag, { del: heltal(d.d, 0, 5) }); this.rum(); return; }
+    if (d.t === 'del') { this.satt(jag, { del: heltal(d.d, 0, 7) }); this.rum(); return; }
+    if (d.t === 'lag') { this.satt(jag, { lag: d.v ? 1 : 0 }); this.rum(); return; }
     if (d.t === 'start') {
       const b = new Uint32Array(1); crypto.getRandomValues(b); this.at.clear(); const slutT = nu + MATCH, sp = l.map((x, slot) => ({ slot, namn: x.a.namn, kant: x.a.kant })), agSlot = l.indexOf(jag);
-      l.forEach((x, slot) => { this.satt(x, { slot, slutT, vard: x === jag ? 1 : 0, gomd: 0 }); this.skicka(x, { t: 'start', fro: 1 + b[0] % 900000, d: jag.a.del || 0, sp, du: slot, vard: agSlot }); }); await this.lage(jag.a.rum, true);
+      l.forEach((x, slot) => { this.satt(x, { slot, slutT, vard: x === jag ? 1 : 0, gomd: 0 }); this.skicka(x, { t: 'start', fro: 1 + b[0] % 900000, d: jag.a.del || 0, lag: jag.a.lag || 0, vinter: d.vinter ? 1 : 0, sp, du: slot, vard: agSlot }); }); await this.lage(jag.a.rum, true);
     }
   }
   nyVard(l, fran, bort) { const m = this.imatch(l).filter((x) => x !== fran && x.a.slot !== bort); let v = m.find((x) => x.a.vard && !x.a.gomd); if (!v) { v = m.find((x) => !x.a.gomd) || (bort >= 0 ? m[0] : null); if (!v) return; if (fran) this.satt(fran, { vard: 0 }); for (const x of m) if (x.a.vard && x !== v) this.satt(x, { vard: 0 }); this.satt(v, { vard: 1 }); } for (const x of this.imatch(l)) if (x.a.slot !== bort) this.skicka(x, { t: 'vard', vard: v.a.slot, bort }); }

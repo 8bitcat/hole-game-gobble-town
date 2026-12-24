@@ -230,6 +230,15 @@ try {
   await post('/reg', { id: RA.id, stad: 20035 }); check((await get(`/vanner?id=${RB.id}`)).vanner.find((x) => x.kod === RA.kod)?.stad === 20035, 'pånyttfödelser och kronor syns hos kompisen');
   const lr = await fetch(`${URL_}/r/${RA.kod}`), lrt = await lr.text(); check(lr.status === 200 && lrt.includes(`gobbletown://r/${RA.kod}`), 'GET /r/<kod>: inbjudan till rummet');
 
+  // ---- utmaningar och veckoligan ----
+  const p5 = Array.from({ length: 40 }, (_, i) => [i * .4, i, -i, 1.5, 0, i * 9, 1, ...(i % 3 ? [] : [[i, i + 100]])]), utm = { d: 2, fro: 4711, xp: 980, reb: 1, sv: 1, kant: 'komet', p: p5 };
+  const u1 = await post('/utm', { nyckel, torr: true, id: RA.id, till: RB.kod, ...utm }); check(u1.ok && /^[a-z0-9]{10}$/.test(u1.nr), 'utmaningen sparas och får ett nummer'); const u2 = await get('/utm/' + u1.nr); check(u2.ok && u2.kod === RA.kod && u2.xp === 980 && u2.p.length === 40 && u2.p[3][7][1] === 103, 'den kan hämtas med hela inspelningen');
+  const mb = await post('/utm/mina', { id: RB.id }); check(mb.till?.length === 1 && mb.till[0].nr === u1.nr && mb.till[0].d === 2, 'kompisen ser utmaningen'); await post('/utm/svar', { id: RB.id, nr: u1.nr, xp: 1200 }); check((await post('/utm/mina', { id: RB.id })).till.length === 0, 'besvarad: den försvinner hos kompisen');
+  const ma = await post('/utm/mina', { id: RA.id }); check(ma.svar?.length === 1 && ma.svar[0].xp === 1200 && ma.svar[0].mitt === 980, 'svaret kommer tillbaka'); check((await post('/utm/mina', { id: RA.id })).svar.length === 0, '… bara en gång');
+  check((await post('/utm', { id: RA.id, ...utm, p: [['x', 1, 1, 1, 1, 1, 1]] })).ok === false && (await get('/utm/abcdefghjk')).ok === false, 'trasig utmaning och okänt nummer nekas'); for (let i = 0; i < 13; i++) await post('/utm', { id: RA.id, ...utm }); check((await get('/utm/' + u1.nr)).ok === false, 'högst 12 sparade per spelare, den äldsta tas bort');
+  const lu = await (await fetch(`${URL_}/u/${u1.nr}`)).text(); check(lu.includes(`gobbletown://u/${u1.nr}`), 'GET /u/<nr>: landningssida för utmaningen');
+  await post('/liga', { id: RA.id, v: 2900, kr: 30 }); await post('/liga', { id: RA.id, v: 2900, kr: 12 }); const lg = await post('/liga', { id: RB.id, v: 2900, kr: 44 }); check(lg.liga?.map((x) => x.kr).join() === '44,30' && lg.kod === RB.kod, 'veckoligan: kompisarna i ordning, kronorna sänks aldrig');
+
   // ---- landningssidan och CORS ----
   const ls = await fetch(`${URL_}/v/${A.kod}`), html = await ls.text();
   check(ls.status === 200 && html.includes(`gobbletown://v/${A.kod}`) && html.includes('Open Gobble Town') && html.includes('https://apps.apple.com/app/id6851404605'), 'GET /v/<kod>: landningssida med knappen och App Store-länken');
