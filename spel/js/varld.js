@@ -12,7 +12,7 @@ export const lerp = (a, b, f) => a + (b - a) * f;
 // ----- marken per värld: färgen på varje ruta, och det som står utanför banan -----
 const MARK = {
   marknad: { ute: '#cf9f64', dis: '#f2d09a', himmel: ['#fff3da', '#b98a63'], ruta: (i, j, r) => ['#e9c48c', '#e2ba80', '#eecb96', '#dfb67c'][Math.floor(r() * 4)], st: 1.3, dekor: ['ek', 'hus', 'tunna', 'stand', 'hobal', 'lada'] },
-  kok: { ute: '#9c6a44', dis: '#d9ab7d', himmel: ['#fff6e8', '#b08a70'], ruta: (i, j) => ((i + j) % 2 ? '#fff1da' : '#e7a988'), st: 1.7, dekor: ['kyl', 'spis', 'diskho', 'gryta', 'paket', 'kvarn'] },
+  kok: { sol: 1.95, ute: '#9c6a44', dis: '#d9ab7d', himmel: ['#fff6e8', '#b08a70'], ruta: (i, j) => ((i + j) % 2 ? '#f6e6cd' : '#e2a282'), st: 1.7, dekor: ['kyl', 'spis', 'diskho', 'gryta', 'paket', 'kvarn'] },
   tradgard: { ute: '#6fa646', dis: '#bfdc8e', himmel: ['#f6ffe0', '#6f8d4d'], ruta: (i, j, r) => ['#8fc258', '#86ba50', '#98c961', '#8abf55'][Math.floor(r() * 4)], st: 1.5, dekor: ['appeltrad', 'buske', 'vaxthus', 'kvarnhus', 'pumpa', 'stubbe'] },
   hamn: { ute: '#3f8fae', dis: '#a9dbe2', himmel: ['#f0fbff', '#6d8f9d'], ruta: (i, j, r) => ['#c9a27a', '#bf986f', '#d1ab84'][Math.floor(r() * 3)], st: 1.0, plank: true, dekor: ['container', 'fyr', 'segelbat', 'lastpall', 'fat', 'boj'] },
   leksak: { ute: '#b88d62', dis: '#efd2b8', himmel: ['#fff5f0', '#a98a90'], ruta: (i, j) => ['#f6c5c0', '#bfe0d5', '#fbe0a4', '#c6d3ee'][((i % 2 + 2) % 2) * 2 + ((j % 2 + 2) % 2)], st: 2.1, dekor: ['slott', 'dockhus', 'karusell', 'talt', 'nalle', 'boll'] },
@@ -20,19 +20,20 @@ const MARK = {
 };
 export const HAL = { value: new T.Vector4(0, 0, .5, 0) }, KAM = { value: new T.Vector3() };
 // sakerna: mörknar nedåt i hålet, och det som skymmer hålet blir genombrutet
-export function sakMat(extra = {}) {
+export function sakMat({ guld, ...extra } = {}) {
   const m = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, ...extra });
   m.onBeforeCompile = (s) => {
     s.uniforms.uHal = HAL; s.uniforms.uKam = KAM;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 wq = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvW = (modelMatrix * wq).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; uniform vec4 uHal; uniform vec3 uKam;')
       .replace('#include <color_fragment>', `#include <color_fragment>
+      ${guld ? 'diffuseColor.rgb = vec3(1., .68, .13) * (.5 + .75 * dot(diffuseColor.rgb, vec3(.3, .6, .1)));' : ''}
       if (vW.y < 0.) diffuseColor.rgb *= clamp(1. + vW.y * .5 / uHal.z, .2, 1.);
       if (uHal.w > .5 && vW.y > .3 && vW.z - uHal.y > uHal.z * 1.12) { vec3 h = vec3(uHal.x, 0., uHal.y), d = normalize(uKam - h), v = vW - h; float a = length(v - d * dot(v, d)); if (a < uHal.z * 1.25 + .3) { vec2 f = mod(gl_FragCoord.xy, 4.); if (mod(f.x + f.y, 2.) < 1. || a < uHal.z * .95 + .2 && mod(f.x, 2.) < 1.) discard; } }`);
   };
   return m;
 }
-export const MAT = sakMat(), GULDMAT = sakMat({ emissive: '#7a4c00', color: '#ffd24a' });
+export const MAT = sakMat(), GULDMAT = sakMat({ emissive: '#5a3600', guld: true });
 export class Varld {
   constructor(scen) { // scen: Scen ur scen.js
     this.S = scen; this.g = new T.Group(); this.t = 0; this.skak = 0; this.zoom = 1;
