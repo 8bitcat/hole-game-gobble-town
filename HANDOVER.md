@@ -14,9 +14,31 @@
 - Prov för staden: `tools/stadprov.cjs a|b|c <språk>` (kör delarna samtidigt), `tools/kompisprov.cjs` (två telefoner mot riktiga servern), `tools/rivalprov.cjs`, `node tools/stadsbot.mjs` (placeringarna).
 - Omritningen: `spel/js/form.js` (ritverktyget), `delar.js`, `modell.js` + `modell2.js` (föremålen), `mark.js` (marken), `ark.html?v=<värld|kanter|mumsa>` visar modellerna. Före/efter: `node tools/omritning.cjs efter [varldar,rum,vader,ark,ikon]`.
 
-## Läget
-- **1.0 (5) ligger i TestFlight sedan 24 dec** med hela apprapporten (35 av 38 delar). Kvar: p1 (testköp på Carls telefon), p2 och p8 (när 1.0 är ute).
-- **1.0 (1) väntar på granskning med den gamla grafiken.** Rör inte inskicket, bilderna eller bygget där. Omritningen (Opus 5.6) ligger i 1.0 (2) och 1.0 (3), bara i TestFlight. Storstaden, andra hål och pånyttfödelse finns från 1.0 (4).
+## Läget 24 dec 2026: klart, väntar på Apple
+Inget arbete pågår. Inga köjobb, vakter eller bakgrundsskal är igång.
+
+**Klart**
+- 1.0 (5) är VALID och IN_BETA_TESTING, Carl är INSTALLED. Den har 35 av apprapportens 38 delar. Koden är pushad på main.
+- Balansen: I BALANS (mätt 2026-12-24 14:31 UTC) för den kod som byggdes.
+- Servern ligger på egna servern sedan 24 dec. `server/test.mjs` och `tools/kompisprov.cjs` gick igenom efter flytten.
+
+**Väntar på Apple**
+- 1.0 (1) står i granskning. När du väcks av att den är READY_FOR_SALE: gör stegen under «Direkt när 1.0 är READY_FOR_SALE» nedan, utan att fråga. Blir den nekad: läs Apples svar och rätta enligt `D:/GamesProjects/APPLE-FEL.md`.
+
+**Väntar på Carl**
+- p1: ett testköp i TestFlight på Carls telefon. Köpen är inte bevisade hos Apple före det.
+
+**Inte kontrollerat**
+- Bildtakten på en riktig iPhone, särskilt i vinterstaden.
+- Bilddelningen (BildDela) på en riktig telefon. Den är med i bygget men har bara provats i webbläsaren.
+- Guideprovet i WebKit 375×667 gav 1 FEL en gång, okänt vilket steg. De fyra körningarna efter var ALLT OK.
+
+**Öppna frågor:** inga.
+
+**Bevisen:** `BESLUT.md` (tredje satsen, b1 och bygget), byggloggen `tools/ut/bygg5.log` och balansloggen `C:/GamesProjects/balansagenten/ut/gobble-kor.log` (ligger bara på datorn), framstegen i tornet: `--rapport hole-game-gobble-town` (35/38).
+
+## Släppet och bakgrunden
+- **1.0 (1) väntar på granskning med den gamla grafiken.** Rör inte inskicket, bilderna eller bygget där. Allt nytt finns bara i TestFlight, senast 1.0 (5).
 - **1.0 (1) och (2) har 23 AI-ljudfiler som inte är godkända.** Från 1.0 (3) och 1.0.1 görs allt ljud i kod (`spel/js/ljud.js`, prov `node tools/ljudkoll.cjs`). Filerna ligger i `tools/ljud/ai-ljud/audio/`, som inte byggs med. `app/build.mjs` stoppar om en ljudfil hamnar i paketet. Nästa appversion byggs från main och får alltså inte heller med dem.
 - **Direkt när 1.0 är READY_FOR_SALE, i den här ordningen:**
   1. **Släpp självuppdateringen direkt, den tar bort AI-ljudet:** `node tools/slapp.mjs 1.0.1 "Big City, friends and rebirth"`. Koden är klar på main. Kolla att bygget skriver «✓ 0 ljudfiler i paketet». Skriptet skapar `version.json` och `app-paket/` och GitHub Pages svarar redan. Kolla efteråt att `https://8bitcat.github.io/hole-game-gobble-town/version.json` ger 200.
