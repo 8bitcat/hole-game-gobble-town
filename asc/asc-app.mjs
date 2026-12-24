@@ -248,7 +248,7 @@ async function bilderFor(sv, mapp) {
     const filer = fs.readdirSync(mapp).filter((f) => f.startsWith(B.prefix) && f.endsWith('.png')).sort((a, b) => +a.match(/-(\d+)\.png$/)[1] - +b.match(/-(\d+)\.png$/)[1]).slice(0, 10);
     if (!filer.length) {
       // 2.0 (3D) har bara 6,9" och iPad: de gamla 2D-bilderna i 6,5"-setet tas bort, så att Apple skalar ner 6,9"-bilderna i stället
-      const gammal = opt('mapp', '') && sets.find((s) => s.attributes.screenshotDisplayType === B.typ);
+      const gammal = (opt('mapp', '') || args.includes('--om')) && sets.find((s) => s.attributes.screenshotDisplayType === B.typ);
       if (gammal) { await call('DELETE', `/v1/appScreenshotSets/${gammal.id}`); console.log(`✓ ${B.typ}: de gamla bilderna borttagna (inga i ${mapp})`); }
       else console.log(`✗ inga ${B.prefix}*.png i ${mapp} – kör node tools/storebilder.mjs`);
       continue;
