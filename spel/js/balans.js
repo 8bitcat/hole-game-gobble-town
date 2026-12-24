@@ -59,6 +59,7 @@ export const NYHET_VID = [0, 4, 8, 12, 16];
 export const KANTER = [
   { id: 'jord', stj: 0 }, { id: 'kakel', stj: 20 }, { id: 'badring', stj: 50 }, { id: 'pizza', stj: 85 }, { id: 'kugge', stj: 125 }, { id: 'stjarn', stj: 170 }, { id: 'krona', stj: 230 },
   { id: 'komet', reb: 1 }, { id: 'kristall', reb: 3 }, { id: 'stadsljus', reb: 5 },
+  { id: 'lager', liga: 1 },
   { id: 'blomster', kop: 'matsack' },
   ...['munk', 'brunn', 'sno', 'ros', 'lava', 'regnbage', 'kaka', 'mane'].map((id) => ({ id, kop: 'halkanter' })),
 ];
@@ -104,6 +105,7 @@ export const STAD = {
 };
 // ----- tre stadsuppdrag om dagen: ett ur varje grupp -----
 export const SUPP = { mynt: 60, kronor: 2, grupper: [[['bil', 5], ['trad', 8], ['hus', 3], ['sak', 120]], [['hal', 2], ['topp', 1], ['guld', 10]], [['matcher', 2], ['niva', 7], ['rusa', 6]]] };
+export const LIGA = { mynt: [300, 200, 120] };                              // topp tre i veckans liga, plus kanten Lager första gången
 // ----- pånyttfödelsen: börja om i staden med en bonus som aldrig försvinner -----
 export const REB = {
   krav: (n) => 240 + 60 * Math.min(n, 10), max: 99,

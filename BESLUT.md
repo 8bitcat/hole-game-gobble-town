@@ -88,3 +88,13 @@ Carl: «efter några banor möta på andra hål (bottar och att man ska kunna sp
 - **a1** Ceremoni vid pånyttfödelsen, 3 s, ett tryck hoppar över. **a2** Placeringen visas först när någon leder och hoppar inte vid lika. **a3** Magneten har ringar och strimmor.
 - **a4** Ett uppätet hål snurrar ner, 0,2 s slow motion (inte i kompismatcher) och poängen flyger till placeringen. **a5** Låset spricker på en ny stadsdel. **a6** Sista tio sekunderna: klockan slår, kanten glöder, musiken går fortare. **a7** Kronorna räknas in en och en.
 - Prov: `node tools/nyttprov.cjs a|b`.
+
+## Apprapporten, andra satsen (24 dec): spelsakerna
+- **u8/s1** Resultatet har knappen «Utmana en kompis». Hela matchen spelas in (hålets väg, cirka 13 kB) och skickas som länk eller till en kompis. Kompisen möter hålet som det spelades, och svaret kommer tillbaka. Går ut efter 14 dagar.
+- **s2** Tre uppdrag om dagen i staden, 2 kronor och 60 mynt för varje.
+- **s3** Guldrush: de sista 30 sekunderna ger kvarteret i mitten dubbel poäng, sakerna blir av guld och en pil visar vägen.
+- **s4** Veckoliga med kompisarna, efter vunna kronor. Topp tre får 300/200/120 mynt, och ettan får kanten Lager.
+- **s5** Jättehålet en gång om dagen: gruppen äter tills jätten krymper och äter den sedan. 5 kronor till alla.
+- **s7** Lag 2 mot 2, mot bottar eller i kompisrummet. Vinst räknas som plats 2, förlust som plats 4.
+- **s8** Fyra miner i matchen, inga ord. Åldersgränsen 4+ står kvar.
+- Prov: `node tools/lagenprov.cjs a|b|c`, `node server/test.mjs`.

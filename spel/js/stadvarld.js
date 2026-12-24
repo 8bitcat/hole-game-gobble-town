@@ -1,6 +1,6 @@
 // Ritar en match i Storstaden. Tusentals saker, men bara de som syns läggs i ritningen varje bild; småsaker försvinner när hålet är jättestort.
 import * as T from '../vendor/three.module.js';
-import { Varld, lerp, MAT, HAV, KAM } from './varld.js';
+import { Varld, lerp, MAT, GULDMAT, HAV, KAM } from './varld.js';
 import { form } from './modell.js';
 import { kantForm } from './kanter.js';
 import { PRYLAR, hojd } from './prylar.js';
@@ -14,6 +14,8 @@ export class StadVarld extends Varld {
     this.fast = new T.Group(); this.g.add(this.fast); const o = new T.Mesh(gorStadMark(b), this.markMat); o.receiveShadow = true; o.egen = 1; HAV.value = 0; this.fast.add(o); this.ram(b);
     const per = new Map(); for (const k of R.saker) { k.m = new Float32Array(16); k.in = 1; this.matris(k); if (!per.has(k.p.id)) per.set(k.p.id, []); per.get(k.p.id).push(k); }
     for (const [id, l] of per) { const o = new T.InstancedMesh(form(id), MAT, l.length); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.count = 0; o.instanceMatrix.setUsage(T.DynamicDrawUsage); this.fast.add(o); this.typer.set(id, { o, l, k: PRYLAR[id].k, h: hojd(PRYLAR[id]) }); }
+    // guldrushen: samma saker en gång till i guld, tända först när rushen börjar
+    for (const [id, l] of per) { const g = l.filter((k) => k.gu); if (!g.length) continue; const o = new T.InstancedMesh(form(id), GULDMAT, g.length); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.count = 0; o.visible = false; o.instanceMatrix.setUsage(T.DynamicDrawUsage); this.fast.add(o); this.typer.set('*' + id, { o, l: g, k: PRYLAR[id].k, h: hojd(PRYLAR[id]), guld: 1 }); }
     this.S.stamning(M, this.v); this.luft.satt(this.v, b); this.kam = { x: R.x, z: R.z, d: null }; this.duck = 0; this.andra.bygg(R.halar.filter((h) => h !== R.jag)); this.steg(0, R); this.S.scen.add(this.g); this.S.forbered(this.g);
   }
   // träd och hus runt staden, så att den inte tar slut i tomma intet
@@ -21,7 +23,7 @@ export class StadVarld extends Varld {
   matris(k) { let f = 1; q.set(k.qx, k.qy, k.qz, k.qw); if (k.skakar > 0 && !k.vaken) { q2.setFromAxisAngle(s.set(Math.cos(k.i), 0, Math.sin(k.i)), Math.sin(this.t * 46) * .055 * k.skakar / Math.max(1, k.h / 5)); q.premultiply(q2); } if (k.in < 1) f = Math.max(0, k.in + Math.sin(k.in * PI) * .25); m4.compose(p.set(k.x, k.y, k.z), q, s.set(f, f, f)); k.m.set(m4.elements); }
   steg(dt, R, styr) {
     super.steg(dt, R, styr); const C = this.S.kam, K = this.kam, br = this.bredd, h = K.d * Math.tan(this.S.fov * PI / 360), x1 = K.x - br * .5 - 3, x2 = K.x + br * .5 + 3, upp = K.z - h * 1.75 - 4, ner = K.z + h * 1.15 + 3, liten = R.r > 4.5 ? (R.r > 9 ? 4 : R.r > 6.8 ? 3 : 2) : 0, smal = br / Math.max(1, K.d); void C;
-    let tri = 0; for (const T_ of this.typer.values()) { if (T_.k <= liten) { T_.o.count = 0; T_.o.visible = false; continue; } const a = T_.o.instanceMatrix.array, ned = ner + T_.h * .66; let n = 0; for (const k of T_.l) { if (k.borta) continue; if (k.vaken || k.faller || k.rord || k.skakar > 0 || k.in < 1) { if (k.skakar > 0) k.skakar -= dt * 1.8; if (k.in < 1) k.in = Math.min(1, k.in + dt * 3); k.rord = k.vaken || k.skakar > 0 ? 1 : 0; this.matris(k); } const m = k.r + 1, ut = Math.max(0, K.z - k.z) * smal * .22; if (k.x < x1 - m - ut || k.x > x2 + m + ut || k.z < upp - m || k.z > ned + m) continue; a.set(k.m, n * 16); n++; } T_.o.count = n; T_.o.visible = n > 0; if (n) { T_.o.instanceMatrix.clearUpdateRanges(); T_.o.instanceMatrix.addUpdateRange(0, n * 16); T_.o.instanceMatrix.needsUpdate = true; } tri += n; } this.antal = tri;
+    let tri = 0; for (const T_ of this.typer.values()) { if (T_.guld ? !R.rush : T_.k <= liten) { T_.o.count = 0; T_.o.visible = false; continue; } const a = T_.o.instanceMatrix.array, ned = ner + T_.h * .66; let n = 0; for (const k of T_.l) { if (k.borta || !T_.guld && R.rush && k.gu) continue; if (k.vaken || k.faller || k.rord || k.skakar > 0 || k.in < 1) { if (k.skakar > 0) k.skakar -= dt * 1.8; if (k.in < 1) k.in = Math.min(1, k.in + dt * 3); k.rord = k.vaken || k.skakar > 0 ? 1 : 0; this.matris(k); } const m = k.r + 1, ut = Math.max(0, K.z - k.z) * smal * .22; if (k.x < x1 - m - ut || k.x > x2 + m + ut || k.z < upp - m || k.z > ned + m) continue; a.set(k.m, n * 16); n++; } T_.o.count = n; T_.o.visible = n > 0; if (n) { T_.o.instanceMatrix.clearUpdateRanges(); T_.o.instanceMatrix.addUpdateRange(0, n * 16); T_.o.instanceMatrix.needsUpdate = true; } tri += n; } this.antal = tri;
   }
   satt() { /* matriserna sköts i steg */ }
   kamera(dt, R) {

@@ -29,6 +29,12 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://gobbletown.8b
 | `GET /v/<kod>` | | landningssida med «Open Gobble Town» → `gobbletown://v/<kod>` + App Store-länk (id 6851404605) |
 | `GET /rum/<kod>?id=&kant=&reb=` | WebSocket | kompisrummet i Storstaden, se nedan |
 | `POST /rum/ropa` | `{ id }` | `{ ok, antal }` – push till kompisarna: «spela med mig» (en mottagare får högst ett rop var 30:e minut, aldrig 21–08) |
+| `POST /utm` | `{ id, till?, d, fro, xp, reb, kant, sv, vinter, p }` | `{ ok, nr }` – en inspelad match som utmaning, högst 12 per spelare, 14 dagar |
+| `GET /utm/<nr>` | | utmaningen med inspelningen |
+| `POST /utm/svar` | `{ id, nr, xp }` | `{ ok }` – resultatet går tillbaka till den som utmanade |
+| `POST /utm/mina` | `{ id }` | `{ till:[…], svar:[…] }` |
+| `POST /liga` | `{ id, v, kr? }` | `{ kod, liga:[{ kod, namn, kr }] }` – veckans kronor bland kompisarna |
+| `GET /u/<nr>` | | landningssida för en utmaning |
 | `GET /r/<kod>` | | landningssida för en inbjudan till rummet |
 | `GET /handelse` | | `{ "id":"none", "start":"2099-12-30", "end":"2099-12-31" }` – ingen händelse i 1.0 (datumen ligger långt fram, så den är aldrig aktiv) |
 | `GET /` | | 200, en rad text |

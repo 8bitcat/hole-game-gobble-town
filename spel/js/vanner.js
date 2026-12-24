@@ -135,6 +135,14 @@ export const vanner = {
       return this.cachad();
     } catch { return this.cachad(); }
   },
+  // ett sparat hål: skicka, hämta, svara, och vad som väntar på mig
+  async utmana(u, till) { if (!this.kod()) await this.reg(); const j = await anrop('POST', '/utm', { id: this.id(), till: till || '', ...u }); return j?.ok ? j.nr : null; },
+  async utmaning(nr) { return anrop('GET', '/utm/' + encodeURIComponent(nr)); },
+  async utmSvar(nr, xp) { return anrop('POST', '/utm/svar', { id: this.id(), nr, xp }); },
+  async utmMina() { const j = this.kod() ? await anrop('POST', '/utm/mina', { id: this.id() }) : null; return j?.ok ? j : null; },
+  utmLank(nr) { return `${SERVER}/u/${nr}`; },
+  utmUrLank(text) { return String(text ?? '').match(/\/u\/([a-z0-9]{10})(?![a-z0-9])/)?.[1] || null; },
+  async liga(v, kr) { if (!this.kod()) await this.reg(); const j = await anrop('POST', '/liga', { id: this.id(), v, ...(kr > 0 ? { kr } : {}) }); return j?.ok ? j : null; },
   // kompisens kana, min delade kana och veckans kana
   async kana(kod) { return anrop('GET', `/kana?id=${encodeURIComponent(this.id())}&kod=${siffror(kod)}`); },
   async delaKana(kana, mynt) { return this.kod() ? anrop('POST', '/kana', { id: this.id(), kana, mynt }) : null; },
