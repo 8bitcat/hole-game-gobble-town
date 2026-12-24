@@ -1,4 +1,4 @@
-// Påminnelser på telefonen och push från vår server. Frågan ställs av spelets egen ruta efter första åkturen.
+// Påminnelser på telefonen och push från vår server. Frågan ställs av spelets egen ruta efter första klarade banorna.
 // Högst två om dagen, aldrig mellan 21 och 09, inget efter 14 dagar.
 import { LANG, t } from './i18n.js';
 import { tillagg, minne, stat, FRAGA } from './telefon.js';
@@ -6,24 +6,25 @@ import { vanner } from './vanner.js';
 const DAG = 864e5, M = { fragad: false, av: false, token: '', timme: 18, ...minne.las('notis', {}) }, spara = () => minne.spara('notis', M);
 const prov = FRAGA.has('testnotis') ? { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'granted' }) } : null;
 const lokal = () => tillagg('LocalNotifications') || prov, push = () => tillagg('PushNotifications');
-const NR = { kassa: 701, gava: 702, dagens: 703, tre: 704, sju: 705 };
+const NR = { grav: 801, dagens: 802, gava: 803, tre: 804, sju: 805 };
 let lage = () => ({}), jag = () => ({});
 const dagtid = (ms) => { const d = new Date(ms); if (d.getHours() >= 21) d.setDate(d.getDate() + 1); if (d.getHours() >= 21 || d.getHours() < 9) d.setHours(9, 0, 0, 0); return +d; };
 const om = (dagar, tim, min) => { const d = new Date(); d.setDate(d.getDate() + dagar); d.setHours(tim, min, 0, 0); return +d; };
 export function plan(nu = Date.now()) {
   const s = lage(), tim = Math.min(20, Math.max(10, M.timme)), l = [];
-  if (s.fullt > nu + 18e5) l.push([NR.kassa, 0, s.fullt, t('n.kassa', s.summa)]);
-  l.push([NR.dagens, 1, om(1, tim, 0), t('n.dagens')], [NR.gava, 2, om(2, tim, 5), t('n.gava')]);
-  if (!(M.token && !M.av)) l.push([NR.tre, 2, om(3, tim, 10), t('n.tre')], [NR.sju, 2, om(7, tim, 10), t('n.sju')]);
+  if (s.fullt > nu + 18e5) l.push([NR.grav, 0, s.fullt, t('l.grav', s.summa)]);
+  l.push([NR.dagens, 1, om(1, tim, 0), t('l.dagens')], [NR.gava, 2, om(2, tim, 5), t('l.gava')]);
+  if (!(M.token && !M.av)) l.push([NR.tre, 2, om(3, tim, 10), t('l.tre')], [NR.sju, 2, om(7, tim, 10), t('l.sju')]);
   const dag = {};
   return l.map(([id, prio, tid, body]) => ({ id, prio, tid: dagtid(tid), body })).filter((n) => n.tid > nu && n.tid < nu + 14 * DAG).sort((a, b) => a.prio - b.prio)
     .filter((n) => { const d = new Date(n.tid).toDateString(); return (dag[d] = (dag[d] || 0) + 1) <= 2; }).sort((a, b) => a.tid - b.tid);
 }
 const lov = async () => { try { return (await lokal()?.checkPermissions())?.display === 'granted'; } catch { return false; } };
 const stada = async () => { try { await lokal()?.cancel?.({ notifications: Object.values(NR).map((id) => ({ id })) }); } catch { /* inget planerat */ } };
-async function lagg() { if (M.av || !lokal()?.schedule || !(await lov())) return; try { await stada(); await lokal().schedule({ notifications: plan().map((n) => ({ id: n.id, title: 'Water Park', body: n.body, schedule: { at: new Date(n.tid), allowWhileIdle: true } })) }); } catch (e) { console.warn('notiser', e?.message || e); } }
+async function lagg() { if (M.av || !lokal()?.schedule || !(await lov())) return; try { await stada(); await lokal().schedule({ notifications: plan().map((n) => ({ id: n.id, title: 'Gobble Town', body: n.body, schedule: { at: new Date(n.tid), allowWhileIdle: true } })) }); } catch (e) { console.warn('notiser', e?.message || e); } }
 async function anmalPush() { const p = push(); if (!p) return; try { if ((await p.checkPermissions())?.receive === 'prompt') await p.requestPermissions(); if ((await p.checkPermissions())?.receive === 'granted') await p.register(); } catch { /* nästa gång */ } }
 export const kanFraga = () => !M.fragad && !!lokal();
+export const timmen = () => Math.min(20, Math.max(10, M.timme));
 export const notiserPa = () => M.fragad && !M.av;
 export async function fragaApple() {
   M.fragad = true; M.av = false; spara(); const l = lokal(); if (!l) return;

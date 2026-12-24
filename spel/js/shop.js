@@ -1,21 +1,12 @@
 // Köpen i App Store (StoreKit 2 genom @capgo/native-purchases). ?testkop=1 låtsas köpa i proven.
 import { BUNDLE } from './config.js';
+import { KOP } from './balans.js';
 import { FRAGA, tillagg, stat, stat8 } from './telefon.js';
-// en = engångsköp (kan återställas). usd visas bara tills App Store har svarat med det riktiga priset.
-export const VAROR = {
-  allt: { usd: '$19.99', sek: 199, en: true, parlor: 1000, bild: 'kista' },
-  solpass: { usd: '$4.99', sek: 49, en: true, bild: 'sol' },
-  startpaket: { usd: '$1.99', sek: 19, en: true, mynt: 5000, parlor: 80, bild: 'startpaket' },
-  handfull: { usd: '$0.99', sek: 10, parlor: 60, bild: 'handfull' },
-  hink: { usd: '$4.99', sek: 49, parlor: 350, bild: 'hink' },
-  skattkista: { usd: '$9.99', sek: 99, parlor: 800, bild: 'skatt' },
-};
+export const VAROR = KOP;   // sku → pris och innehåll står i balans.js. usd visas bara tills App Store har svarat med det riktiga priset.
 const PRE = BUNDLE + '.', pris = {}, np = () => tillagg('NativePurchases'), prov = FRAGA.has('testkop');
 let K = { ge() {}, har: () => false, bokford() {}, ager: () => false }, igang = false;
 export const koppla = (o) => { K = { ...K, ...o }; };
 export const prisFor = (k) => pris[k] || VAROR[k].usd;
-const belopp = (s) => { const m = String(s).replace(/[^\d.,]/g, '').match(/^(.*?)(?:[.,](\d{2}))?$/); return +(m[1].replace(/[.,]/g, '') + '.' + (m[2] || 0)); };
-export const merAn = (k) => { const v = (x) => VAROR[x].parlor / belopp(prisFor(x)); return Math.floor((v(k) / v('handfull') - 1) * 100) || 0; };
 export const kopFinns = () => !!np() || prov;
 function ta(tx) {
   const id = String(tx?.productIdentifier || ''), k = id.startsWith(PRE) ? id.slice(PRE.length) : '', nr = String(tx?.transactionId || tx?.id || '');

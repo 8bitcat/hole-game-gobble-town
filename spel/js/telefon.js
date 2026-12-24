@@ -6,8 +6,4 @@ export const stat = (namn, falt) => { try { window.stats8?.h(namn, falt); } catc
 export const stat8 = (metod, ...a) => { try { const s = window.stats8; if (typeof s?.[metod] === 'function') s[metod](...a); } catch { /* som ovan */ } };
 export const minne = { las(k, f = null) { try { return JSON.parse(localStorage.getItem('gobble.' + k)) ?? f; } catch { return f; } }, spara(k, v) { try { localStorage.setItem('gobble.' + k, JSON.stringify(v)); return true; } catch { return false; } } };
 export const oppna = (url) => { try { window.open(url, '_blank'); } catch { /* spärrat */ } };
-export function skaka(styrka = 8) { try { navigator.vibrate?.(styrka); } catch { /* finns inte på iPhone */ } }
-
-// ett ord får aldrig brytas mitt i: minska texten tills det längsta ordet får plats i knappen
-function passaOrd(rot) { for (const b of rot.querySelectorAll('.flikar button')) for (let f = 12; f >= 8.5 && b.scrollWidth > b.clientWidth; f -= .5) b.style.fontSize = f + 'px'; }
-for (const id of ['ark', 'lage']) { const e = document.getElementById(id); if (e) new MutationObserver(() => passaOrd(e)).observe(e, { childList: true }); }
+export function skaka(styrka = 8) { const h = tillagg('Haptics'); try { if (h) h.impact({ style: styrka > 20 ? 'HEAVY' : styrka > 12 ? 'MEDIUM' : 'LIGHT' }); else navigator.vibrate?.(styrka); } catch { /* finns inte */ } }
