@@ -42,3 +42,10 @@ I BALANS: Hole Game: Gobble Town – 14 av 18 mål klaras (mätt 2026-12-24 01:5
 - 24 dec: 1.0 (1) inskickad till App Review med alla fem köp, inskick a1389f81-08ae-4fd1-b972-e0cb2687ac62. Släpps av sig själv efter godkännande. Dra inte tillbaka det och byt inte bygge i det.
 - **Återstår:** beställ apprapporten (`/api/rapport`) när `asc/asc-testflight.mjs` visar ACCEPTED eller INSTALLED. Gör ett riktigt provköp i TestFlight och kolla `kop_fel_rader`.
 - Provet på dator säger inget om bildtakten på en riktig iPhone. Den är inte mätt.
+
+## Omritningen (24 dec, Opus 5.6)
+- All grafik är omritad i kod i spelets egen stil: sex världar, alla föremål, 16 kanter, Mumsa, grottan, 252 ikoner, appikonen, startbilden, menyerna och App Store-bilderna. Banor, fysik och siffror är orörda.
+- Prov: alla banor går att klara (0 omöjliga), köpprov GODKÄNT, guiden hel, menyerna utan mätfel (en 390×844, de 375×667, fi 430×932), 15 språk klara, I BALANS (mätt 24 dec 03:57 UTC).
+- 1.0 (1) väntar på granskning, så omritningen går till TestFlight som 1.0 (2). Självuppdateringen och nästa appversion görs efter godkännandet, se HANDOVER.md.
+- App Store-bilderna görs bara i 6,9 tum. Apple skalar ner dem.
+- Före och efter: https://kingensdator.taildec823.ts.net/rapport/hole-game-gobble-town-omritning/

@@ -10,5 +10,13 @@
 - Bygge: `ios-linux/bygg.sh gobble <version>` i WSL genom byggkön. App Store: `asc/asc-app.mjs`, `asc-iap.mjs`, `asc-testflight.mjs`, `apple-privacy.rb`.
 - GitHub: 8bitcat/hole-game-gobble-town, `bash tools/push.sh origin main`. Självuppdatering: `tools/slapp.mjs`.
 
+- Omritningen: `spel/js/form.js` (ritverktyget), `delar.js`, `modell.js` + `modell2.js` (föremålen), `mark.js` (marken), `ark.html?v=<värld|kanter|mumsa>` visar modellerna. Före/efter: `node tools/omritning.cjs efter [varldar,rum,vader,ark,ikon]`.
+
 ## Läget
-Se sista raderna i `BESLUT.md`.
+- **1.0 (1) väntar på granskning med den gamla grafiken.** Rör inte inskicket, bilderna eller bygget där. Omritningen (Opus 5.6) ligger i 1.0 (2), bara i TestFlight.
+- **Direkt när 1.0 är READY_FOR_SALE, i den här ordningen:**
+  1. Självuppdatera: `node tools/slapp.mjs 1.0.1 "New graphics everywhere"`. Skriptet skapar `version.json` och `app-paket/` och GitHub Pages svarar redan. Kolla efteråt att `https://8bitcat.github.io/hole-game-gobble-town/version.json` ger 200.
+  2. Ny appversion med den nya appikonen, startbilden och App Store-bilderna: `asc/asc-ny-version.mjs`, bygge via byggkön, `asc/asc-app.mjs bilder --om` (bara 6,9 tum, det gamla 6,5-setet tas bort), «✓ bildkontrollen», inskickskoll, skicka in utan att fråga.
+- Bilderna för nästa version ligger redan i `app/store/skarmbilder/` på 15 språk.
+- Bildtakten på en riktig iPhone är inte mätt. En bild har upp till 345 000 trianglar (60 000 före). På datorn tar den 2–3 ms, ungefär som förut.
+- Historiken står i `BESLUT.md`.
