@@ -108,3 +108,7 @@ h2 { font: 400 25px/1.08 Titan, Grand; margin: 0; letter-spacing: .2px; text-wra
 .sma .vx { font-size: 14px; } .sma .vx img { width: 32px; height: 32px; }
 .delar { grid-template-columns: repeat(6, minmax(0, 1fr)); } .delar .dl { grid-column: span 2; } .delar .dl:nth-child(n+7) { grid-column: span 3; min-height: 100px; } .vint { --f: #e4f3fa; --m: #a9cfe0; } .vint img { width: 52px; height: 52px; }
 .delval { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
+.delak { position: absolute; right: 10px; top: 10px; z-index: 3; width: 48px; height: 48px; padding: 0; background: none; border: 0; } .delak img { width: 40px; height: 40px; } .delak:disabled { opacity: .5; }
+.resk { --f: #fff8ec; --m: #dcb884; --h: 9px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; text-align: left; } .resk > img { width: 64px; height: 64px; } .resk > div { flex: 1; } .resk b { font-size: 16px; } .res .li[data-a] { cursor: pointer; }
+#halnamn b.skylt { padding: 3px 9px 2px; border-radius: 9px; background: linear-gradient(#ffe58f, #f0ae2b); color: #3a2a35 !important; -webkit-text-stroke: 0; box-shadow: 0 2px 0 #a86d12; } #halnamn b.skylt i { color: #8a3b1c; } #halnamn u.skylt { background: linear-gradient(#ffe58f, #f0ae2b); color: #3a2a35; box-shadow: 0 2px 0 #a86d12; }
+.sma .vx span { font-size: 14px !important; } .sma .vx small { font-size: 13px; }

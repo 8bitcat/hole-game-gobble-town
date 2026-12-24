@@ -5,12 +5,38 @@
   "reklamtext": "¡La topita Mumsa tiene hambre! Guía su agujero por seis pequeños mundos, zámpate todo el pedido y constrúyele una madriguera acogedora.",
   "beskrivning": "La topita Mumsa vive debajo de Gobble Town y lo colecciona todo. Tú guías su agujero.\n\nCada nivel empieza con un pedido: diez manzanas, cuatro cajas y un puesto de mercado entero. Desliza primero el agujero bajo las cosas pequeñas. Se inclinan, se tambalean y caen dentro. El agujero crece, y pronto caen barriles, árboles y hasta casas con un profundo ¡plop!\n\nEL PEDIDO\n• 120 niveles ajustados a mano en seis mundos: Mercado, Cocina, Jardín, Puerto, Juguetería y Villa Invierno\n• Algo nuevo cada pocos niveles: pilas, animales a la fuga, cofres cerrados, niebla, hielo, un tren de juguete y mucho más\n• Las cosas se vuelcan y caen de verdad, así que cada bocado es distinto\n\nLA MADRIGUERA\n• Todo lo que te zampas se convierte en monedas para el hogar de Mumsa\n• Construye 48 piezas en seis salas y luego báñalas en oro\n• Mumsa sigue cavando mientras no estás\n• Encuentra 18 tesoros de oro para su museo\n\nCADA DÍA\n• El pedido del día: un nivel igual para todos. Compara tu tiempo con el de tus amigos\n• Un regalo cada día y un reto nuevo cada semana\n• Elige entre 16 bordes para tu agujero, desde masa de pizza hasta arcoíris\n\nJuega con un solo pulgar, con o sin internet. No hay anuncios ni vidas que esperar. Todos los niveles se pueden superar sin comprar nada.",
   "nytt": "La primera versión de Gobble Town. ¡Mumsa está lista para hincar el diente!",
-  "bilder": ["¡Guía el agujero de Mumsa!", "Zámpate todo el pedido", "Crece hasta tragarte casas", "Crea una madriguera acogedora", "Explora seis pequeños mundos", "Reta a tus amigos cada día"],
+  "bilder": [
+    "¡Guía el agujero de Mumsa!",
+    "Zámpate todo el pedido",
+    "Crece hasta tragarte casas",
+    "Crea una madriguera acogedora",
+    "Explora seis pequeños mundos",
+    "Reta a tus amigos cada día"
+  ],
   "kop": {
-    "matsack": ["Merienda de Mumsa", "3 ayudas de cada y el borde Flores"],
-    "hjalplada": ["Caja de ayudas", "10 imanes, 10 agujeros grandes, 10 relojes"],
-    "halkanter": ["Pack de bordes", "Ocho nuevos looks para tu agujero"],
-    "ryggsack": ["Mochila grande", "Cava durante 12 h y una ayuda cada día"],
-    "allt": ["Toda la madriguera", "Bordes, mochila y 25 ayudas de cada"]
+    "matsack": [
+      "Merienda de Mumsa",
+      "3 ayudas de cada y el borde Flores"
+    ],
+    "hjalplada": [
+      "Caja de ayudas",
+      "10 imanes, 10 agujeros grandes, 10 relojes"
+    ],
+    "halkanter": [
+      "Pack de bordes",
+      "Ocho nuevos looks para tu agujero"
+    ],
+    "ryggsack": [
+      "Mochila grande",
+      "Cava durante 12 h y una ayuda cada día"
+    ],
+    "allt": [
+      "Toda la madriguera",
+      "Bordes, mochila y 25 ayudas de cada"
+    ],
+    "storstad": [
+      "Pack gran ciudad",
+      "3 bordes de luz, estela y letrero dorado"
+    ]
   }
 }

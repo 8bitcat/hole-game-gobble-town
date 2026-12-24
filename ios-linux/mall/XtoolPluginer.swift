@@ -19,5 +19,6 @@ enum XtoolPluginer {
         CapacitorUpdaterPlugin.self,
         NativePurchasesPlugin.self,
         SharePlugin.self,
+        BildDela.self,
     ]
 }

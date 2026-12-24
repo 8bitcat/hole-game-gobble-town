@@ -5,12 +5,38 @@
   "reklamtext": "Mumsa the mole is hungry! Steer her hole through six little worlds, gobble everything on her order and build a cosy burrow with your finds.",
   "beskrivning": "Mumsa the mole lives under Gobble Town, and she collects everything. You steer her hole.\n\nEvery level starts with an order: ten apples, four crates and a whole market stall. Slide the hole under the small things first. They tip, wobble and tumble in. The hole grows, and soon barrels, trees and even houses fall down with a deep plop.\n\nTHE ORDER\n• 120 hand-tuned levels in six worlds: Market, Kitchen, Garden, Harbour, Toy Shop and Winter Town\n• Something new every few levels: stacks, runaway animals, locked chests, fog, ice, a toy train and more\n• Real tipping and falling, so every bite feels different\n\nTHE BURROW\n• Everything you gobble turns into coins for Mumsa's home\n• Build 48 pieces in six rooms, then polish them to gold\n• Mumsa keeps digging while you are away\n• Find 18 golden treasures for her museum\n\nEVERY DAY\n• The order of the day: one level, the same for everyone. Compare your time with friends\n• A gift every day and a new twist every week\n• Choose from 16 rims for your hole, from pizza crust to rainbow\n\nPlay with one thumb, with or without internet. There are no ads and no lives to wait for. Every level can be finished without buying anything.",
   "nytt": "The first version of Gobble Town. Mumsa is ready to dig in!",
-  "bilder": ["Steer Mumsa's hungry hole!", "Gobble everything on the order", "Grow until houses fall in", "Build Mumsa a cosy burrow", "Explore six little worlds", "Race friends every day"],
+  "bilder": [
+    "Steer Mumsa's hungry hole!",
+    "Gobble everything on the order",
+    "Grow until houses fall in",
+    "Build Mumsa a cosy burrow",
+    "Explore six little worlds",
+    "Race friends every day"
+  ],
   "kop": {
-    "matsack": ["Mumsa's lunch box", "3 of each helper and the Flower rim"],
-    "hjalplada": ["Helper box", "10 magnets, 10 bigger holes, 10 clocks"],
-    "halkanter": ["Rim collection", "Eight new looks for your hole"],
-    "ryggsack": ["Bigger backpack", "12 h of digging and a free helper daily"],
-    "allt": ["Everything in the burrow", "All rims, the backpack and 25 of each"]
+    "matsack": [
+      "Mumsa's lunch box",
+      "3 of each helper and the Flower rim"
+    ],
+    "hjalplada": [
+      "Helper box",
+      "10 magnets, 10 bigger holes, 10 clocks"
+    ],
+    "halkanter": [
+      "Rim collection",
+      "Eight new looks for your hole"
+    ],
+    "ryggsack": [
+      "Bigger backpack",
+      "12 h of digging and a free helper daily"
+    ],
+    "allt": [
+      "Everything in the burrow",
+      "All rims, the backpack and 25 of each"
+    ],
+    "storstad": [
+      "Big City pack",
+      "3 glowing rims with a trail and gold sign"
+    ]
   }
 }

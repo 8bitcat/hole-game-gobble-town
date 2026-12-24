@@ -43,7 +43,7 @@ const PFX = 'io.eightbitcat.gobbletown.';
 // { sku: PFX + '<nyckel>', typ: 'CONSUMABLE' | 'NON_CONSUMABLE', usd: 0.99, loc: { 'en-US': [namn ≤ 30, beskrivning ≤ 45], sv: [...] } }
 const LOK = { sv: 'sv', 'en-US': 'en', 'de-DE': 'de', 'fr-FR': 'fr', 'es-ES': 'es', it: 'it', 'pt-BR': 'pt', 'nl-NL': 'nl', da: 'da', no: 'nb', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', ms: 'ms' };
 const TX = Object.fromEntries(Object.entries(LOK).map(([l, k]) => [l, JSON.parse(fs.readFileSync(path.join(HAR, 'texter', k + '.json'), 'utf8')).kop]));
-const PRODUKTER = [['matsack', 'NON_CONSUMABLE', 0.99], ['hjalplada', 'CONSUMABLE', 2.99], ['halkanter', 'NON_CONSUMABLE', 3.99], ['ryggsack', 'NON_CONSUMABLE', 5.99], ['allt', 'NON_CONSUMABLE', 11.99]].map(([k, typ, usd]) => ({ sku: PFX + k, typ, usd, loc: Object.fromEntries(Object.keys(LOK).map((l) => [l, TX[l][k]])) }));
+const PRODUKTER = [['matsack', 'NON_CONSUMABLE', 0.99], ['hjalplada', 'CONSUMABLE', 2.99], ['halkanter', 'NON_CONSUMABLE', 3.99], ['ryggsack', 'NON_CONSUMABLE', 5.99], ['storstad', 'NON_CONSUMABLE', 2.99], ['allt', 'NON_CONSUMABLE', 11.99]].map(([k, typ, usd]) => ({ sku: PFX + k, typ, usd, loc: Object.fromEntries(Object.keys(LOK).map((l) => [l, TX[l][k]])) }));
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
   for (const [l, [n, d]] of Object.entries(P.loc)) if (!n || !d || n.length > 30 || d.length > 45) throw new Error(`fel längd (${P.sku} ${l}): "${n}" ${n?.length}/30, "${d}" ${d?.length}/45`);

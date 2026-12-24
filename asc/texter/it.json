@@ -5,12 +5,38 @@
   "reklamtext": "La talpa Mumsa ha fame! Guida il suo buco in sei piccoli mondi, divora tutto quello che ha ordinato e costruiscile una tana accogliente.",
   "beskrivning": "La talpa Mumsa vive sotto Gobble Town e colleziona di tutto. Tu guidi il suo buco.\n\nOgni livello comincia con un ordine: dieci mele, quattro casse e un'intera bancarella del mercato. Fai scivolare il buco prima sotto le cose piccole. Si inclinano, traballano e ruzzolano dentro. Il buco cresce, e presto botti, alberi e perfino case cadono giù con un profondo plop.\n\nL'ORDINE\n• 120 livelli messi a punto a mano in sei mondi: Mercato, Cucina, Giardino, Porto, Giocattoli e Città d'inverno\n• Qualcosa di nuovo ogni pochi livelli: pile, animali in fuga, bauli chiusi, nebbia, ghiaccio, un trenino e altro ancora\n• Le cose si ribaltano e cadono per davvero, così ogni boccone è diverso\n\nLA TANA\n• Tutto quello che divori diventa monete per la casa di Mumsa\n• Costruisci 48 pezzi in sei stanze, poi ricoprili d'oro\n• Mumsa continua a scavare mentre non ci sei\n• Trova 18 tesori d'oro per il suo museo\n\nOGNI GIORNO\n• L'ordine di oggi: un livello uguale per tutti. Confronta il tuo tempo con gli amici\n• Un regalo ogni giorno e una nuova sfida ogni settimana\n• Scegli tra 16 bordi per il tuo buco, dalla crosta di pizza all'arcobaleno\n\nGiochi con un solo pollice, con o senza internet. Non ci sono pubblicità né vite da aspettare. Ogni livello si può finire senza comprare nulla.",
   "nytt": "La prima versione di Gobble Town. Mumsa ha già l'acquolina in bocca!",
-  "bilder": ["Guida il buco affamato di Mumsa!", "Divora tutto l'ordine", "Cresci e inghiotti le case", "Crea una tana accogliente", "Esplora sei piccoli mondi", "Sfida gli amici ogni giorno"],
+  "bilder": [
+    "Guida il buco affamato di Mumsa!",
+    "Divora tutto l'ordine",
+    "Cresci e inghiotti le case",
+    "Crea una tana accogliente",
+    "Esplora sei piccoli mondi",
+    "Sfida gli amici ogni giorno"
+  ],
   "kop": {
-    "matsack": ["Merenda di Mumsa", "3 aiuti per tipo e il bordo Fiori"],
-    "hjalplada": ["Scatola aiuti", "10 calamite, 10 buchi giganti, 10 orologi"],
-    "halkanter": ["Set di bordi", "Otto nuovi stili per il tuo buco"],
-    "ryggsack": ["Zaino più grande", "Scava per 12 h e un aiuto al giorno"],
-    "allt": ["Tutta la tana", "Bordi, zaino e 25 aiuti per tipo"]
+    "matsack": [
+      "Merenda di Mumsa",
+      "3 aiuti per tipo e il bordo Fiori"
+    ],
+    "hjalplada": [
+      "Scatola aiuti",
+      "10 calamite, 10 buchi giganti, 10 orologi"
+    ],
+    "halkanter": [
+      "Set di bordi",
+      "Otto nuovi stili per il tuo buco"
+    ],
+    "ryggsack": [
+      "Zaino più grande",
+      "Scava per 12 h e un aiuto al giorno"
+    ],
+    "allt": [
+      "Tutta la tana",
+      "Bordi, zaino e 25 aiuti per tipo"
+    ],
+    "storstad": [
+      "Pacchetto Grande città",
+      "3 bordi luminosi, scia e targa d’oro"
+    ]
   }
 }

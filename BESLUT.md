@@ -98,3 +98,14 @@ Carl: «efter några banor möta på andra hål (bottar och att man ska kunna sp
 - **s7** Lag 2 mot 2, mot bottar eller i kompisrummet. Vinst räknas som plats 2, förlust som plats 4.
 - **s8** Fyra miner i matchen, inga ord. Åldersgränsen 4+ står kvar.
 - Prov: `node tools/lagenprov.cjs a|b|c`, `node server/test.mjs`.
+
+## Apprapporten, tredje satsen (24 dec): nya stadsdelar, vinter och köpen
+- **s6** Flygplatsen (245 kronor) och Nöjesfältet (310). De nås efter första och andra pånyttfödelsen, eftersom den första kostar 240. Femton nya modeller, bland annat flygplan, hangar, flygtorn, berg-och-dalbana, cirkustält och fritt fall.
+- **s9** Vinterstaden i december och januari efter telefonens datum: snö på mark och tak, granar, pepparkakshus. Tre vinster i snön ger istappskanten.
+- **p3** Mumsas matsäck erbjuds också efter en topp 3-placering i staden, högst en gång per pass.
+- **p4** En köpkant är gratis i en match om dagen (från andra passet). Efteråt står «Behåll alla åtta kanterna» med butikens pris.
+- **p5** Ett tryck på ett hål i resultatlistan visar dess kant och hur man får den.
+- **p6** Storstadspaketet, 2,99 dollar (rekommenderat pris från rapporten): tre lysande kanter med spår och guldskylt, bara utseende. «Allt i grottan» innehåller paketet, eftersom det lovar alla kanter. Priset på «Allt» är oförändrat. Varan visas först när App Store svarar med ett pris.
+- **p7** Mätpunkterna stad_resultat, stad_erbjudande och kompis_via.
+- **p9** Resultatet delas som bild med en egen liten plugin (BildDela), så den kräver bygge 5. Äldre appar delar länken.
+- Prov: `node tools/lagenprov.cjs d`, `node tools/kop.cjs`.

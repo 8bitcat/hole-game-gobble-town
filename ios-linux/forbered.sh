@@ -34,7 +34,7 @@ mkdir -p "$UT/Sources/$APPNAMN"
 tr -d '\r' < "$IOS/AppDelegate.swift" | sed -e 's/^@UIApplicationMain/@main/' \
   -e '/didFinishLaunchingWithOptions launchOptions/a\        _ = XtoolPluginer.klasser' > "$UT/Sources/$APPNAMN/AppDelegate.swift"
 grep -q 'XtoolPluginer.klasser' "$UT/Sources/$APPNAMN/AppDelegate.swift" || { echo "hittade inte didFinishLaunching i AppDelegate.swift"; exit 1; }
-cp "$MALL/XtoolPluginer.swift" "$UT/Sources/$APPNAMN/"
+cp "$MALL/XtoolPluginer.swift" "$MALL/BildDela.swift" "$UT/Sources/$APPNAMN/"
 tr -d '\r' < "$IOS/SceneDelegate.swift" > "$UT/Sources/$APPNAMN/SceneDelegate.swift"
 
 mkdir -p "$UT/plugins"
@@ -50,4 +50,12 @@ done
 
 mkdir -p "$UT/res"
 rsync -a "$IOS/public" "$IOS/capacitor.config.json" "$IOS/config.xml" "$UT/res/"
+# vår egen plugin finns inte i npm, så cap sync skriver inte in den: lägg till klassnamnet i packageClassList
+python3 - "$UT/res/capacitor.config.json" <<'PY'
+import json, sys
+p = sys.argv[1]; d = json.load(open(p, encoding="utf-8")); l = d.setdefault("packageClassList", [])
+if "BildDela" not in l: l.append("BildDela")
+json.dump(d, open(p, "w", encoding="utf-8"), indent=1)
+PY
+grep -q BildDela "$UT/res/capacitor.config.json" || { echo "BildDela saknas i packageClassList"; exit 1; }
 echo "klart: $UT ($NAMN, $BUNDLE, version $VERSION, bygge $BUILD)"

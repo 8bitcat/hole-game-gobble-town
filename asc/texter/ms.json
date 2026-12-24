@@ -5,12 +5,38 @@
   "reklamtext": "Mumsa si tikus tanah lapar! Kawal lubangnya merentasi enam dunia kecil, telan semua pesanannya dan bina sarang yang selesa.",
   "beskrivning": "Mumsa si tikus tanah tinggal di bawah Gobble Town, dan dia mengumpul segala-galanya. Kamu yang mengawal lubangnya.\n\nSetiap tahap bermula dengan pesanan: sepuluh biji epal, empat peti dan sebuah gerai pasar. Bawa lubang ke bawah benda kecil dahulu. Semuanya senget, bergoyang lalu jatuh ke dalam. Lubang membesar, dan tidak lama kemudian tong, pokok malah rumah pun jatuh dengan bunyi plup.\n\nPESANAN\n• 120 tahap yang direka teliti dalam enam dunia: Pasar, Dapur, Taman, Pelabuhan, Kedai Mainan dan Pekan Salji\n• Ada benda baharu setiap beberapa tahap: timbunan, haiwan yang lari, peti berkunci, kabus, ais, kereta api mainan dan banyak lagi\n• Benda betul-betul senget dan jatuh, jadi setiap suapan terasa lain\n\nSARANG\n• Semua yang kamu telan bertukar menjadi syiling untuk rumah Mumsa\n• Bina 48 barang dalam enam bilik, kemudian salut dengan emas\n• Mumsa terus menggali semasa kamu tiada\n• Cari 18 khazanah emas untuk muziumnya\n\nSETIAP HARI\n• Pesanan hari ini: satu tahap yang sama untuk semua orang. Bandingkan masa kamu dengan kawan\n• Hadiah setiap hari dan kejutan baharu setiap minggu\n• Pilih daripada 16 bingkai untuk lubang kamu, dari tepi piza hingga pelangi\n\nMain dengan sebelah ibu jari, dengan atau tanpa internet. Tiada iklan dan tidak perlu menunggu nyawa. Setiap tahap boleh ditamatkan tanpa membeli apa-apa.",
   "nytt": "Versi pertama Gobble Town. Mumsa dah sedia untuk makan!",
-  "bilder": ["Kawal lubang lapar Mumsa!", "Telan semua dalam pesanan", "Membesar sampai rumah pun jatuh", "Bina sarang selesa untuk Mumsa", "Terokai enam dunia kecil", "Lawan kawan setiap hari"],
+  "bilder": [
+    "Kawal lubang lapar Mumsa!",
+    "Telan semua dalam pesanan",
+    "Membesar sampai rumah pun jatuh",
+    "Bina sarang selesa untuk Mumsa",
+    "Terokai enam dunia kecil",
+    "Lawan kawan setiap hari"
+  ],
   "kop": {
-    "matsack": ["Bekal Mumsa", "3 setiap bantuan dan Bingkai bunga"],
-    "hjalplada": ["Kotak bantuan", "10 magnet, 10 pembesar dan 10 jam"],
-    "halkanter": ["Koleksi bingkai", "Lapan gaya baharu untuk lubang kamu"],
-    "ryggsack": ["Beg galas besar", "12 jam menggali dan satu bantuan sehari"],
-    "allt": ["Semua dalam sarang", "Semua bingkai, beg dan 25 setiap bantuan"]
+    "matsack": [
+      "Bekal Mumsa",
+      "3 setiap bantuan dan Bingkai bunga"
+    ],
+    "hjalplada": [
+      "Kotak bantuan",
+      "10 magnet, 10 pembesar dan 10 jam"
+    ],
+    "halkanter": [
+      "Koleksi bingkai",
+      "Lapan gaya baharu untuk lubang kamu"
+    ],
+    "ryggsack": [
+      "Beg galas besar",
+      "12 jam menggali dan satu bantuan sehari"
+    ],
+    "allt": [
+      "Semua dalam sarang",
+      "Semua bingkai, beg dan 25 setiap bantuan"
+    ],
+    "storstad": [
+      "Pakej Bandar Besar",
+      "3 bingkai bercahaya, jejak dan papan emas"
+    ]
   }
 }

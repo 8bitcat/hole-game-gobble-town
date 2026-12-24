@@ -1,8 +1,8 @@
 // De andra hålen på skärmen: schakt, kant, en mullvad i egen färg och namnskylten ovanför.
 import * as T from '../vendor/three.module.js';
-import { kantForm } from './kanter.js';
+import { kantForm, SKEN } from './kanter.js';
 import { Mumsa } from './mumsa.js';
-import { MAT, HALAR } from './varld.js';
+import { MAT, HALAR, skenet } from './varld.js';
 import { t } from './i18n.js';
 const PIL = '<svg viewBox="0 0 24 24"><path d="M4 6l17 6-17 6 4-6z" fill="currentColor" stroke="#3a2a35" stroke-width="2.500" stroke-linejoin="round"/></svg><i></i>';
 // hjälm (ljus, mörk, brätte), päls (mörk, ljus, mage) och namnskyltens färg
@@ -21,7 +21,7 @@ export class AndraHal {
   egen(dt, R) {
     let nara = 0; for (const a of this.l) if (a.H.lever && Math.hypot(a.H.x - R.x, a.H.z - R.z) < a.H.r + R.r + 5) nara = 1; this.stl = Math.max(0, this.stl - dt); const lever = !(R.jag?.dod > 0), pa = lever && (nara || this.stl > 0) ? 1 : 0; this.o = (this.o || 0) + (pa - (this.o || 0)) * Math.min(1, dt * 9);
     const M = this.ring, r = R.r, e = this.du ||= (() => { const b = document.createElement('u'); this.rot?.append(b); return b; })(); if (!e.isConnected) this.rot?.append(e); M.visible = this.o > .02 && nara > 0 && lever; M.position.set(R.x, .06, R.z); M.scale.setScalar(r * (1 + Math.sin(R.t * 5) * .025)); M.material.opacity = this.o * .95; M.material.color.set('#ffffff'); if (this.ljus && (this.ljus.t -= dt) > 0) { const H = this.ljus.H; M.visible = true; M.position.set(H.x, .06, H.z); M.scale.setScalar(H.r * (1.15 + Math.sin(this.ljus.t * 11) * .16)); M.material.color.set('#ffd75e'); M.material.opacity = 1; }
-    e.style.opacity = this.o < .05 ? 0 : this.o; if (this.o < .05) return; const p = this.v.skarm(R.x, 0, R.z + r * 1.45), txt = this.stl > 0 ? t('b.storlek', R.niva) : t('j.du'); if (e._t !== txt) { e._t = txt; e.textContent = txt; e.className = this.stl > 0 ? 'stl' : ''; } e.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,0)`;
+    e.style.opacity = this.o < .05 ? 0 : this.o; if (this.o < .05) return; const p = this.v.skarm(R.x, 0, R.z + r * 1.45), txt = this.stl > 0 ? t('b.storlek', R.niva) : t('j.du'); if (e._t !== txt) { e._t = txt; e.textContent = txt; e.className = this.stl > 0 ? 'stl' : SKEN[this.v.kantId] ? 'skylt' : ''; } e.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,0)`;
   }
   lys(H) { this.ljus = { H, t: 1.7 }; }
   // en min ovanför ett hål i två sekunder
@@ -36,9 +36,9 @@ export class AndraHal {
   kanten(e, R, x, z) { const S = this.v.S, m = this.v.skarm(R.x, 0, R.z), v = Math.atan2(z - R.z, x - R.x), c = Math.cos(v), s = Math.sin(v), x0 = 26, x1 = S.w - 26, y0 = 190, y1 = S.h - 190, k = Math.min(c > 0 ? (x1 - m.x) / c : c < 0 ? (x0 - m.x) / c : 1e9, s > 0 ? (y1 - m.y) / s : s < 0 ? (y0 - m.y) / s : 1e9); e.style.transform = `translate(${(m.x + c * k).toFixed(1)}px,${(m.y + s * k).toFixed(1)}px)`; e.firstChild.style.transform = `rotate(${v}rad)`; }
   // guldrushen: en gul pil mot kvarteret i mitten tills man är där
   guldpil(R) { const q = R.bana.mitt; if (!R.rush || R.slut) { if (this.gp) this.gp.style.display = 'none'; return; } const e = this.gp ||= (() => { const b = document.createElement('em'); b.innerHTML = PIL; b.className = 'guld'; return b; })(); if (!e.isConnected) this.rot?.append(e); const p = this.v.skarm(q.x, 0, q.z), S = this.v.S, inne = p.x > 20 && p.x < S.w - 20 && p.y > 150 && p.y < S.h - 120; e.style.display = inne ? 'none' : ''; if (!inne) this.kanten(e, R, q.x, q.z); }
-  rensa() { this.gp?.remove(); if (this.miner) { for (const m of this.miner.values()) m.e.remove(); this.miner.clear(); } for (const a of this.l) { this.v.g.remove(a.g); a.e?.remove(); } this.l.length = 0; for (const h of HALAR.value) h.set(0, 0, 0, 0); this.du?.remove(); this.pi?.remove(); this.ring.visible = false; this.o = this.stl = 0; this.topp = null; }
+  rensa() { this.gp?.remove(); if (this.miner) { for (const m of this.miner.values()) m.e.remove(); this.miner.clear(); } for (const a of this.l) { this.v.g.remove(a.g); a.e?.remove(); } this.l.length = 0; for (const h of HALAR.value) h.set(0, 0, 0, 0); this.du?.remove(); this.du = null; this.pi?.remove(); this.ring.visible = false; this.o = this.stl = 0; this.topp = null; }
   // halar: alla andra än spelaren (Hal ur hal.js)
-  bygg(halar) { this.rensa(); for (const H of halar.slice(0, 7)) { const g = new T.Group(), k = new T.Mesh(kantForm(H.kant), MAT), s = new T.Mesh(this.v.schakt.geometry, this.v.schakt.material), m = mall(H.farg % 8).g.clone(); k.castShadow = k.receiveShadow = true; m.traverse((x) => { x.castShadow = false; }); g.add(k, s, m); this.v.g.add(g); const e = document.createElement('b'); e.style.color = FARGER[H.farg % 8].f; e.innerHTML = '<i></i><span></span>'; e.lastChild.textContent = H.namn; this.rot?.append(e); this.l.push({ H, g, m, k, e, lx: 0, lz: 0 }); } }
+  bygg(halar) { this.rensa(); for (const H of halar.slice(0, 7)) { const g = new T.Group(), k = new T.Mesh(kantForm(H.kant), MAT), s = new T.Mesh(this.v.schakt.geometry, this.v.schakt.material), m = mall(H.farg % 8).g.clone(); k.castShadow = k.receiveShadow = true; m.traverse((x) => { x.castShadow = false; }); g.add(k, s, m); if (SKEN[H.kant]) skenet(k, H.kant); this.v.g.add(g); const e = document.createElement('b'); e.style.color = FARGER[H.farg % 8].f; if (SKEN[H.kant]) e.classList.add('skylt'); e.innerHTML = '<i></i><span></span>'; e.lastChild.textContent = H.namn; this.rot?.append(e); this.l.push({ H, g, m, k, e, lx: 0, lz: 0 }); } }
   steg(dt, R) {
     this.egen(dt, R); this.minSteg(dt, R); if (R.halar) this.pilen(R); if (!this.topp || (this.toppT -= dt) < 0) { this.toppT = 1; const q = document.querySelector('.topplista')?.getBoundingClientRect(), m = document.querySelector('.matare')?.getBoundingClientRect(); this.topp = { x: q?.width ? q.left : 1e9, y: q?.width ? q.bottom + 16 : 0, m: (m?.bottom || 0) + 14 }; }
     this.l.forEach((a, i) => {

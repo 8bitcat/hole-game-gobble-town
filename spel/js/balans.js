@@ -61,14 +61,17 @@ export const KANTER = [
   { id: 'komet', reb: 1 }, { id: 'kristall', reb: 3 }, { id: 'stadsljus', reb: 5 },
   { id: 'lager', liga: 1 }, { id: 'istapp', vinter: 3 },
   { id: 'blomster', kop: 'matsack' },
+  ...['neon', 'guldstad', 'stjarnfall'].map((id) => ({ id, kop: 'storstad' })),
   ...['munk', 'brunn', 'sno', 'ros', 'lava', 'regnbage', 'kaka', 'mane'].map((id) => ({ id, kop: 'halkanter' })),
 ];
 
 // ----- köpen -----
+export const PROVKANTER = ['regnbage', 'munk', 'lava', 'ros', 'mane', 'sno', 'kaka', 'brunn'];   // en köpkant om dagen är gratis i en match
 export const KOP = {
   matsack:   { usd: '$0.99', sek: 12, en: true, magnet: 3, storre: 3, tid: 3, kant: 'blomster', timmar: 72, pass: 3, bana: 10 },
   hjalplada: { usd: '$2.99', sek: 29, magnet: 10, storre: 10, tid: 10 },
   halkanter: { usd: '$3.99', sek: 39, en: true },
+  storstad:  { usd: '$2.99', sek: 29, en: true, kant: 'neon' },            // bara utseende: tre lysande kanter med spår och guldskylt
   ryggsack:  { usd: '$5.99', sek: 59, en: true },
   allt:      { usd: '$11.99', sek: 119, en: true, magnet: 25, storre: 25, tid: 25, pass: 5 },
 };

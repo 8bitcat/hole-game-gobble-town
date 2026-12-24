@@ -5,12 +5,38 @@
   "reklamtext": "Muldvarpen Mumsa er sulten! Styr hendes hul gennem seks små verdener, slug alt på bestillingen, og byg en hyggelig hule af dine fund.",
   "beskrivning": "Muldvarpen Mumsa bor under Gobble Town, og hun samler på alt. Du styrer hendes hul.\n\nHver bane starter med en bestilling: ti æbler, fire kasser og en hel markedsbod. Lad først hullet glide ind under de små ting. De vipper, vakler og tumler ned. Hullet vokser, og snart falder tønder, træer og endda huse ned med et dybt plop.\n\nBESTILLINGEN\n• 120 håndlavede baner i seks verdener: Markedet, Køkkenet, Haven, Havnen, Legetøjsbutikken og Vinterbyen\n• Noget nyt med få baners mellemrum: stabler, dyr på flugt, låste kister, tåge, is, et legetøjstog og meget mere\n• Tingene vipper og falder rigtigt, så hver bid føles forskellig\n\nHULEN\n• Alt, du sluger, bliver til mønter til Mumsas hjem\n• Byg 48 dele i seks rum, og puds dem bagefter til guld\n• Mumsa graver videre, mens du er væk\n• Find 18 guldskatte til hendes museum\n\nHVER DAG\n• Dagens bestilling: én bane, som er ens for alle. Sammenlign din tid med vennernes\n• En gave hver dag og et nyt twist hver uge\n• Vælg mellem 16 kanter til hullet, fra pizzaskorpe til regnbue\n\nSpil med én tommelfinger, med eller uden internet. Der er ingen reklamer og ingen liv at vente på. Alle baner kan klares uden at købe noget.",
   "nytt": "Den første version af Gobble Town. Mumsa er klar til at tage første bid!",
-  "bilder": ["Styr Mumsas sultne hul!", "Slug alt på bestillingen", "Voks, til husene falder i", "Byg en hyggelig hule til Mumsa", "Udforsk seks små verdener", "Dyst mod venner hver dag"],
+  "bilder": [
+    "Styr Mumsas sultne hul!",
+    "Slug alt på bestillingen",
+    "Voks, til husene falder i",
+    "Byg en hyggelig hule til Mumsa",
+    "Udforsk seks små verdener",
+    "Dyst mod venner hver dag"
+  ],
   "kop": {
-    "matsack": ["Mumsas madpakke", "3 af hver hjælper og blomsterkanten"],
-    "hjalplada": ["Hjælperkasse", "10 magneter, 10 større huller og 10 ure"],
-    "halkanter": ["Kantsamling", "Otte nye udseender til hullet"],
-    "ryggsack": ["Større rygsæk", "Graver i 12 timer og en hjælper om dagen"],
-    "allt": ["Alt i hulen", "Alle kanter, rygsækken og 25 af hver hjælper"]
+    "matsack": [
+      "Mumsas madpakke",
+      "3 af hver hjælper og blomsterkanten"
+    ],
+    "hjalplada": [
+      "Hjælperkasse",
+      "10 magneter, 10 større huller og 10 ure"
+    ],
+    "halkanter": [
+      "Kantsamling",
+      "Otte nye udseender til hullet"
+    ],
+    "ryggsack": [
+      "Større rygsæk",
+      "Graver i 12 timer og en hjælper om dagen"
+    ],
+    "allt": [
+      "Alt i hulen",
+      "Alle kanter, rygsækken og 25 af hver hjælper"
+    ],
+    "storstad": [
+      "Storbypakken",
+      "3 lysende kanter med spor og guldskilt"
+    ]
   }
 }

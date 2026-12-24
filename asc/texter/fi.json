@@ -5,12 +5,38 @@
   "reklamtext": "Mumsa-myyrällä on nälkä! Ohjaa sen reikää kuuden pienen maailman läpi, hotki kaikki tilauksen tavarat ja rakenna löydöistä kodikas kolo.",
   "beskrivning": "Mumsa-myyrä asuu Gobble Townin alla ja kerää kaikkea. Sinä ohjaat sen reikää.\n\nJokainen taso alkaa tilauksesta: kymmenen omenaa, neljä laatikkoa ja kokonainen torikoju. Liu'uta reikä ensin pienten tavaroiden alle. Ne kallistuvat, keikkuvat ja putoavat sisään. Reikä kasvaa, ja pian tynnyrit, puut ja jopa talot putoavat alas syvän molskahduksen saattelemana.\n\nTILAUS\n• 120 käsin viimeisteltyä tasoa kuudessa maailmassa: Tori, Keittiö, Puutarha, Satama, Lelukauppa ja Talvikylä\n• Uutta muutaman tason välein: pinoja, karkaavia eläimiä, lukittuja arkkuja, sumua, jäätä, lelujuna ja paljon muuta\n• Tavarat kallistuvat ja putoavat oikeasti, joten jokainen suupala tuntuu erilaiselta\n\nKOLO\n• Kaikki hotkimasi muuttuu kolikoiksi Mumsan kotia varten\n• Rakenna 48 osaa kuuteen huoneeseen ja kiillota ne sitten kullaksi\n• Mumsa jatkaa kaivamista, kun olet poissa\n• Etsi 18 kulta-aarretta sen museoon\n\nJOKA PÄIVÄ\n• Päivän tilaus: yksi taso, sama kaikille. Vertaa aikaasi kavereiden aikoihin\n• Lahja joka päivä ja uusi yllätys joka viikko\n• Valitse reiällesi yksi 16 reunasta, pizzanreunasta sateenkaareen\n\nPelaa yhdellä peukalolla, netissä tai ilman. Pelissä ei ole mainoksia eikä elämiä, joita pitäisi odotella. Jokaisen tason voi läpäistä ostamatta mitään.",
   "nytt": "Gobble Townin ensimmäinen versio. Mumsa on valmis käymään herkkujen kimppuun!",
-  "bilder": ["Ohjaa Mumsan nälkäistä reikää!", "Hotki koko tilaus", "Kasva, kunnes talotkin putoavat", "Rakenna Mumsalle kodikas kolo", "Tutki kuutta pientä maailmaa", "Kisaa kavereiden kanssa"],
+  "bilder": [
+    "Ohjaa Mumsan nälkäistä reikää!",
+    "Hotki koko tilaus",
+    "Kasva, kunnes talotkin putoavat",
+    "Rakenna Mumsalle kodikas kolo",
+    "Tutki kuutta pientä maailmaa",
+    "Kisaa kavereiden kanssa"
+  ],
   "kop": {
-    "matsack": ["Mumsan eväsrasia", "3 kutakin apuria ja kukkareuna"],
-    "hjalplada": ["Apurilaatikko", "10 magneettia, 10 isompaa reikää, 10 kelloa"],
-    "halkanter": ["Reunakokoelma", "Kahdeksan uutta ulkoasua reiälle"],
-    "ryggsack": ["Isompi reppu", "12 tunnin kaivuu ja apuri joka päivä"],
-    "allt": ["Kaikki kolon tavarat", "Kaikki reunat, reppu ja 25 kutakin apuria"]
+    "matsack": [
+      "Mumsan eväsrasia",
+      "3 kutakin apuria ja kukkareuna"
+    ],
+    "hjalplada": [
+      "Apurilaatikko",
+      "10 magneettia, 10 isompaa reikää, 10 kelloa"
+    ],
+    "halkanter": [
+      "Reunakokoelma",
+      "Kahdeksan uutta ulkoasua reiälle"
+    ],
+    "ryggsack": [
+      "Isompi reppu",
+      "12 tunnin kaivuu ja apuri joka päivä"
+    ],
+    "allt": [
+      "Kaikki kolon tavarat",
+      "Kaikki reunat, reppu ja 25 kutakin apuria"
+    ],
+    "storstad": [
+      "Suurkaupunkipaketti",
+      "3 hohtavaa reunaa, vana ja kultakyltti"
+    ]
   }
 }

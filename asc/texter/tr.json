@@ -5,12 +5,38 @@
   "reklamtext": "Köstebek Mumsa çok aç! Deliğini altı küçük dünyada gezdir, siparişteki her şeyi yut ve bulduklarınla ona sıcacık bir yuva kur.",
   "beskrivning": "Köstebek Mumsa, Gobble Town'ın altında yaşar ve her şeyi toplar. Deliğini sen yönetirsin.\n\nHer bölüm bir siparişle başlar: on elma, dört kasa ve koca bir pazar tezgâhı. Deliği önce küçük şeylerin altına kaydır. Sallanır, devrilir ve içine yuvarlanırlar. Delik büyür; çok geçmeden fıçılar, ağaçlar, hatta evler bile derin bir lup sesiyle düşer.\n\nSİPARİŞ\n• Altı dünyada özenle hazırlanmış 120 bölüm: Pazar, Mutfak, Bahçe, Liman, Oyuncakçı ve Kış Kasabası\n• Birkaç bölümde bir yenilik: kuleler, kaçan hayvanlar, kilitli sandıklar, sis, buz, oyuncak tren ve daha fazlası\n• Eşyalar gerçekten devrilip düşer, bu yüzden her lokma farklıdır\n\nYUVA\n• Yuttuğun her şey, Mumsa'nın evi için jetona dönüşür\n• Altı odada 48 parça yap, sonra hepsini altınla kapla\n• Sen yokken Mumsa kazmaya devam eder\n• Müzesi için 18 altın hazine bul\n\nHER GÜN\n• Günün siparişi: herkese aynı bölüm. Süreni arkadaşlarınla karşılaştır\n• Her gün bir hediye, her hafta yeni bir sürpriz\n• Deliğin için pizza kenarından gökkuşağına 16 çerçeve\n\nTek parmakla, internetli ya da internetsiz oyna. Reklam yok, can beklemek yok. Her bölüm hiçbir şey satın almadan bitirilebilir.",
   "nytt": "Gobble Town'ın ilk sürümü. Mumsa sofraya oturmaya hazır!",
-  "bilder": ["Mumsa'nın aç deliğini yönet!", "Siparişteki her şeyi yut", "Evler düşene kadar büyü", "Mumsa'ya sıcacık bir yuva kur", "Altı küçük dünyayı keşfet", "Her gün arkadaşlarınla yarış"],
+  "bilder": [
+    "Mumsa'nın aç deliğini yönet!",
+    "Siparişteki her şeyi yut",
+    "Evler düşene kadar büyü",
+    "Mumsa'ya sıcacık bir yuva kur",
+    "Altı küçük dünyayı keşfet",
+    "Her gün arkadaşlarınla yarış"
+  ],
   "kop": {
-    "matsack": ["Mumsa'nın beslenmesi", "Her yardımcıdan 3 tane ve Çiçek çerçevesi"],
-    "hjalplada": ["Yardım kutusu", "10 mıknatıs, 10 büyütme ve 10 saat"],
-    "halkanter": ["Çerçeve seti", "Deliğine sekiz yeni görünüm"],
-    "ryggsack": ["Büyük sırt çantası", "12 saat kazı ve her gün bir yardımcı"],
-    "allt": ["Yuvadaki her şey", "Çerçeveler, çanta ve 25'er yardımcı"]
+    "matsack": [
+      "Mumsa'nın beslenmesi",
+      "Her yardımcıdan 3 tane ve Çiçek çerçevesi"
+    ],
+    "hjalplada": [
+      "Yardım kutusu",
+      "10 mıknatıs, 10 büyütme ve 10 saat"
+    ],
+    "halkanter": [
+      "Çerçeve seti",
+      "Deliğine sekiz yeni görünüm"
+    ],
+    "ryggsack": [
+      "Büyük sırt çantası",
+      "12 saat kazı ve her gün bir yardımcı"
+    ],
+    "allt": [
+      "Yuvadaki her şey",
+      "Çerçeveler, çanta ve 25'er yardımcı"
+    ],
+    "storstad": [
+      "Büyük Şehir paketi",
+      "3 parlak kenar, iz ve altın tabela"
+    ]
   }
 }

@@ -5,12 +5,38 @@
   "reklamtext": "Mullvaden Mumsa är hungrig! Styr hennes hål genom sex små världar, svälj allt på beställningen och bygg en mysig grotta av fynden.",
   "beskrivning": "Mullvaden Mumsa bor under Gobbelby, och hon samlar på allt. Du styr hennes hål.\n\nVarje bana börjar med en beställning: tio äpplen, fyra lådor och ett helt marknadsstånd. Låt hålet glida under de små sakerna först. De vickar, välter och ramlar ner. Hålet växer, och snart faller tunnor, träd och till och med hus ner med ett djupt plopp.\n\nBESTÄLLNINGEN\n• 120 provspelade banor i sex världar: Marknaden, Köket, Trädgården, Hamnen, Leksaksaffären och Vinterstaden\n• Något nytt med några banors mellanrum: staplar, djur på rymmen, låsta kistor, dimma, is, ett leksakståg och mycket mer\n• Sakerna tippar och faller på riktigt, så varje tugga känns olika\n\nGROTTAN\n• Allt du sväljer blir mynt till Mumsas hem\n• Bygg 48 delar i sex rum och putsa dem sedan till guld\n• Mumsa gräver vidare medan du är borta\n• Hitta 18 guldskatter till hennes museum\n\nVARJE DAG\n• Dagens beställning: en bana som är samma för alla. Jämför din tid med kompisarna\n• En gåva varje dag och en ny vändning varje vecka\n• Välj bland 16 kanter till hålet, från pizzakant till regnbåge\n\nSpela med en tumme, med eller utan nät. Det finns inga annonser och inga liv att vänta på. Alla banor går att klara utan att köpa något.",
   "nytt": "Första versionen av Gobble Town. Mumsa är redo att hugga in!",
-  "bilder": ["Styr Mumsas hungriga hål!", "Svälj allt på beställningen", "Väx tills husen ramlar ner", "Bygg en mysig grotta åt Mumsa", "Utforska sex små världar", "Tävla med kompisar varje dag"],
+  "bilder": [
+    "Styr Mumsas hungriga hål!",
+    "Svälj allt på beställningen",
+    "Väx tills husen ramlar ner",
+    "Bygg en mysig grotta åt Mumsa",
+    "Utforska sex små världar",
+    "Tävla med kompisar varje dag"
+  ],
   "kop": {
-    "matsack": ["Mumsas matsäck", "3 av varje hjälpmedel och Blomsterkrans"],
-    "hjalplada": ["Hjälplåda", "10 magneter, 10 större hål och 10 klockor"],
-    "halkanter": ["Hålkanter", "Åtta nya utseenden för hålet"],
-    "ryggsack": ["Större ryggsäck", "Gräver i 12 h och ett hjälpmedel per dag"],
-    "allt": ["Allt i grottan", "Hålkanter, ryggsäck och 25 hjälpmedel var"]
+    "matsack": [
+      "Mumsas matsäck",
+      "3 av varje hjälpmedel och Blomsterkrans"
+    ],
+    "hjalplada": [
+      "Hjälplåda",
+      "10 magneter, 10 större hål och 10 klockor"
+    ],
+    "halkanter": [
+      "Hålkanter",
+      "Åtta nya utseenden för hålet"
+    ],
+    "ryggsack": [
+      "Större ryggsäck",
+      "Gräver i 12 h och ett hjälpmedel per dag"
+    ],
+    "allt": [
+      "Allt i grottan",
+      "Hålkanter, ryggsäck och 25 hjälpmedel var"
+    ],
+    "storstad": [
+      "Storstadspaketet",
+      "3 lysande kanter med spår och guldskylt"
+    ]
   }
 }

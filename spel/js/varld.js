@@ -2,7 +2,7 @@
 import * as T from '../vendor/three.module.js';
 import { Form } from './form.js';
 import { form } from './modell.js';
-import { kantForm } from './kanter.js';
+import { kantForm, SKEN } from './kanter.js';
 import { Mumsa } from './mumsa.js';
 import { PRYLAR, hojd, bred } from './prylar.js';
 import { slump } from './banor.js';
@@ -45,6 +45,9 @@ const VATTEN = `if (vW.y < -.6) { float w = sin(vW.x * .9 + sin(vW.z * .7 + uTid
   diffuseColor.rgb += vec3(.16, .22, .24) * (smoothstep(.80, .84, w) - smoothstep(.93, .97, w) * .5);
   float kaj = max(abs(vW.x), abs(vW.z)) - uHav, sk = .34 + .16 * sin(vW.x * 1.7 + vW.z * 1.3 + uTid * 1.4) + .08 * sin(vW.x * 4.1 - vW.z * 3.3 - uTid); if (kaj < sk) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .96, .97), kaj < sk - .16 ? .75 : .35); }
 `;
+// skenet på marken runt en lysande kant
+const SKENFORM = (() => { const g = new T.RingGeometry(1.0, 2.1, 40, 1), n = g.attributes.position.count, f = new Float32Array(n * 4).fill(1); for (let i = 0; i < n; i++) f[i * 4 + 3] = Math.hypot(g.attributes.position.getX(i), g.attributes.position.getY(i)) < 1.5 ? 1 : 0; g.setAttribute('color', new T.BufferAttribute(f, 4)); g.rotateX(-PI / 2); return g; })();
+export function skenet(m, kant) { let s = m.userData.sken; if (!SKEN[kant]) { if (s) s.visible = false; return; } if (!s) { s = m.userData.sken = new T.Mesh(SKENFORM, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, opacity: .8, fog: false })); s.position.y = .035; s.renderOrder = 2; m.add(s); } s.visible = true; s.material.color.set(SKEN[kant][0]); }
 export class Varld {
   constructor(scen) { // scen: Scen ur scen.js
     this.S = scen; this.g = new T.Group(); this.t = 0; this.skak = 0; this.zoom = 1;
@@ -65,7 +68,7 @@ export class Varld {
     this.luft = new LUFT(this.g); this.typer = new Map(); this.andra = new AndraHal(this);
   }
   bygg(R, kant = 'jord') { // R = Runda
-    this.rensa(); const b = this.b = R.bana; this.R = R; this.M = MARK[b.varld]; this.t = 0; this.v = b.vand; this.kant.geometry = kantForm(kant); this.kantId = kant;
+    this.rensa(); const b = this.b = R.bana; this.R = R; this.M = MARK[b.varld]; this.t = 0; this.v = b.vand; this.kant.geometry = kantForm(kant); this.kantId = kant; skenet(this.kant, kant);
     this.fast = new T.Group(); this.g.add(this.fast); this.markGor(b); this.dekor(b);
     const per = new Map(); for (const k of R.saker) { const id = (k.guld ? '*' : '') + k.p.id; if (!per.has(id)) per.set(id, []); per.get(id).push(k); }
     for (const [id, l] of per) { const guld = id[0] === '*', o = new T.InstancedMesh(form(guld ? id.slice(1) : id), guld ? GULDMAT : MAT, l.length); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; l.forEach((k, i) => { k.inst = o; k.nr = i; k.f0 = 1; this.satt(k); }); this.fast.add(o); this.typer.set(id, { o, l }); }

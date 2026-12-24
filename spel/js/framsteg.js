@@ -2,7 +2,7 @@
 import * as B from './balans.js';
 import { dagNr, veckoNr, nyhetVid, varldFor } from './banor.js';
 const NYCKEL = 'gobble.spar', TIM = 36e5;
-const nytt = () => ({ v: 1, t: Date.now(), forst: Date.now(), bana: 0, stj: {}, mynt: B.STARTMYNT, hj: { ...B.START_HJALP }, upp: {}, delar: {}, kant: 'jord', kop: {}, tx: [], gava: { dag: 0, kort: 0 }, svit: 0, dagar: 0, sistDag: 0, pass: 0, dagens: { dag: 0, bast: 0 }, vecka: { nr: 0, klara: 0 }, guld: {}, gravT: Date.now(), treN: 0, sett: {}, erbj: { pass: -1, start: 0 }, gratisDag: 0, svalda: 0, forlust: 0, stad: { kronor: 0, reb: 0, matcher: 0, vinster: 0, atna: 0 }, su: { dag: 0, har: [0, 0, 0], tagna: [0, 0, 0] }, liga: { v: 0, kr: 0, forra: null, kant: 0 }, jatteDag: 0 });
+const nytt = () => ({ v: 1, t: Date.now(), forst: Date.now(), bana: 0, stj: {}, mynt: B.STARTMYNT, hj: { ...B.START_HJALP }, upp: {}, delar: {}, kant: 'jord', kop: {}, tx: [], gava: { dag: 0, kort: 0 }, svit: 0, dagar: 0, sistDag: 0, pass: 0, dagens: { dag: 0, bast: 0 }, vecka: { nr: 0, klara: 0 }, guld: {}, gravT: Date.now(), treN: 0, sett: {}, erbj: { pass: -1, start: 0 }, gratisDag: 0, svalda: 0, forlust: 0, stad: { kronor: 0, reb: 0, matcher: 0, vinster: 0, atna: 0 }, su: { dag: 0, har: [0, 0, 0], tagna: [0, 0, 0] }, liga: { v: 0, kr: 0, forra: null, kant: 0 }, jatteDag: 0, provDag: 0 });
 export let S = nytt();
 export function nollstall() { S = nytt(); return S; }
 export function las() { try { const j = JSON.parse(localStorage.getItem(NYCKEL) || 'null'); if (j?.v) { S = { ...nytt(), ...j }; return true; } } catch { /* trasig fil: börja om */ } return false; }
@@ -10,7 +10,7 @@ export function spara() { S.t = Date.now(); try { localStorage.setItem(NYCKEL, J
 
 export const stjarnor = () => Object.values(S.stj).reduce((a, b) => a + b, 0);
 export const nasta = () => S.bana + 1;
-export const ager = (k) => !!(S.kop[k] || (S.kop.allt && (k === 'halkanter' || k === 'ryggsack')));
+export const ager = (k) => !!(S.kop[k] || (S.kop.allt && (k === 'halkanter' || k === 'ryggsack' || k === 'storstad')));
 export const oppen = (vad) => S.bana >= B.OPPNAR[vad];
 export const varldOppen = (w) => S.bana >= w * B.PER_VARLD && stjarnor() >= B.VARLD_STJARNOR[w] && (w === 0 || rumKlart(w - 1));
 export const banaOppen = (n) => n <= S.bana + 1 && varldOppen(varldFor(n));
@@ -95,6 +95,8 @@ export function panyttfod() { if (!kanPanytt()) return null; const s = S.stad; s
 
 // ----- köpen och erbjudandena: högst ett erbjudande per pass, aldrig i första passet -----
 export function geKop(k) { const v = B.KOP[k]; ge(v); if (v.en) S.kop[k] = Date.now(); if (v.kant) S.kant = v.kant; }
+// dagens provkant: en kant ur Kantsamlingen, gratis i en match
+export const provkant = () => (S.pass >= 2 && S.stad.matcher > 0 && !ager('halkanter') && S.provDag !== dagNr() ? B.PROVKANTER[dagNr() % B.PROVKANTER.length] : null);
 export const farErbjuda = () => S.pass >= 2 && S.erbj.pass !== S.pass;
 export const harErbjudit = () => { S.erbj.pass = S.pass; };
 export const matsackAktiv = () => !S.kop.matsack && S.erbj.start > 0 && Date.now() - S.erbj.start < B.KOP.matsack.timmar * TIM;
