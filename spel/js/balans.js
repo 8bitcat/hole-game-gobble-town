@@ -46,7 +46,7 @@ export function avrunda(x) { const s = x < 200 ? 5 : x < 1000 ? 10 : 50; return 
 
 // ----- gåvor -----
 export const GAVOR = [{ mynt: 80 }, { magnet: 1 }, { mynt: 140 }, { storre: 1 }, { tid: 2, magnet: 1 }, { mynt: 260 }, { mynt: 400, magnet: 1, storre: 1, tid: 1 }];
-export const SVIT = { perDag: .1, max: 1 };          // dagar i rad ger upp till dubbla mynt i gåvan, en missad dag tar inget annat
+export const SVIT = { perDag: .1, max: 1 };          // varje speldag ger mer mynt i gåvan (högst dubbelt), en missad dag tar ingenting
 export const START_HJALP = { magnet: 1, storre: 1, tid: 1 };
 export const TRE_STJARNOR_HJALP = 6;                 // var sjätte ny trestjärnig bana ger ett hjälpmedel
 

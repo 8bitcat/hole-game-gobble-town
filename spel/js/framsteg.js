@@ -17,7 +17,7 @@ export const banaOppen = (n) => n <= S.bana + 1 && varldOppen(varldFor(n));
 
 // ----- pass och dagar -----
 export function startaPass() {
-  S.pass++; const d = dagNr(); if (S.sistDag !== d) { S.svit = S.sistDag === d - 1 ? S.svit + 1 : 1; S.dagar++; S.sistDag = d; }
+  S.pass++; const d = dagNr(); if (S.sistDag !== d) { S.svit++; S.dagar++; S.sistDag = d; }
   const v = veckoNr(); if (S.vecka.nr !== v) S.vecka = { nr: v, klara: 0 };
   if (ager('ryggsack') && S.gratisDag !== d) { S.gratisDag = d; const k = ['magnet', 'storre', 'tid'][d % 3]; S.hj[k]++; return k; }
   return null;
