@@ -36,3 +36,9 @@ I BALANS: Hole Game: Gobble Town – 14 av 18 mål klaras (mätt 2026-12-24 01:5
 – Inte aktuellt: Väntan växer, Hoppa över väntan, Första hoppet är gratis: inget i spelet tar tid att bygga
 – Inte aktuellt: Gratisspelaren tjänar in ungefär hälften av valutan: ingen köpvaluta
 ```
+
+## Släppet
+- 24 dec: 1.0 (1) byggt hemma, VALID, inskickskoll 0 fel (en varning: butiksnamnet fanns inte i lägeskollen än). IN_BETA_TESTING, Carl är INVITED men har inte tackat ja.
+- 24 dec: 1.0 (1) inskickad till App Review med alla fem köp, inskick a1389f81-08ae-4fd1-b972-e0cb2687ac62. Släpps av sig själv efter godkännande. Dra inte tillbaka det och byt inte bygge i det.
+- **Återstår:** beställ apprapporten (`/api/rapport`) när `asc/asc-testflight.mjs` visar ACCEPTED eller INSTALLED. Gör ett riktigt provköp i TestFlight och kolla `kop_fel_rader`.
+- Provet på dator säger inget om bildtakten på en riktig iPhone. Den är inte mätt.
