@@ -90,7 +90,49 @@ Spelet är gratis och säljer hjälpmedel, utseenden för hålet och ett samlat 
 Första erbjudandet: Efter bana tio och tidigast i tredje passet, aldrig direkt efter en förlust. Inga annonser och inga liv som tar slut, och varje bana är provspelad och går att klara utan hjälpmedel.
 
 ## Balansplan
-Saknas i konceptet. Skriv den här före första kodraden enligt C:\GamesProjects\balansagenten\NYTT-SPEL.md steg 1 (räkna fram siffrorna).
+Alla siffror ligger i `spel/js/balans.js`. Mätt med balansagenten 2026-12-24 (vanlig spelare, 20 minuter om dagen).
+
+| Mål | Plan | Mätt |
+|---|---|---|
+| Första belöningen | inom 30 s | 14 s |
+| Första uppgraderingen | inom 5 min | 45 s |
+| Tid mellan köp för mynt | nio av tio inom 1–5 min | 4,4 min |
+| Något nytt | varje dag i 14 dagar | 14 av 14 |
+| Allt upplåst | tidigast dag 21 | dag 23 |
+| Bortavaro | högst 2 gånger spelandet | 0,3 gånger |
+| Den som köper | högst 2 gånger fortare | 1,2 gånger |
+| Väntan | finns inte i spelet | inte aktuellt |
+
+**Mynten går till:** uppgraderingar (5 sorter × 15), rumsdelar (48), putsa rum till guld (48), hjälpmedel och 15 sekunder till på en bana.
+
+### Köpplan
+| Köp | Svarar på | När det visas | Gratisvägen | Hur mycket fortare |
+|---|---|---|---|---|
+| Mumsas matsäck 12 kr | en första knuff och en egen kant | en gång efter bana 10, från pass 3, i 72 timmar | hjälpmedel i dagens gåva | 1,0 |
+| Hjälplåda 29 kr | hjälpmedlen är slut | när spelaren trycker på ett slut hjälpmedel | gåvan, var sjätte bana med tre stjärnor, mynt | 1,0 |
+| Hålkanter 39 kr | hålet ska få en egen stil | i garderoben | sju kanter med stjärnor | bara utseende |
+| Större ryggsäck 59 kr | grottan blev full | i välkommen tillbaka-rutan | gräver i 4 timmar i stället för 12 | 1,2 |
+| Allt i grottan 119 kr | allt på en gång | i butiken från pass 5 | allt ovan | 1,2 |
+
+### Funktionsplan (vanlig spelare)
+| Dag | Nytt |
+|---|---|
+| 1 | Marknaden, uppgraderingar, magnet, större hål, klockor, dagens beställning, kompisar, guldfynd, första rummet |
+| 2 | Heta chilin, köket, badringen, veckans vändning, staplar |
+| 3 | Veckans vändning på natten, igelkottar, museets första hylla, första rummet klart |
+| 4 | Pizzakanten, kökets nattbanor, trädgården |
+| 5 | Häckar, nycklar, kugghjulskanten |
+| 6 | Regn, hamnen, dimma, veckans flykt |
+| 7 | Hamnens djur, rullbandet, stjärnkanten |
+| 8 | Storm, leksaksaffären, tåget |
+| 9 | Studsbollar, jättebanor, kronan |
+| 10 | Vinterstaden, is och snö |
+| 11 | Norrsken, sjätte rummet klart |
+| 12 | Första rummet i guld |
+| 13 | Veckans raket |
+| 14 | Andra rummet i guld |
+
+**Dag 21 och framåt:** dagens beställning med kompisar, veckans vändning (fyra sorter), tre stjärnor på 120 banor, museets guldfynd och uppgraderingarnas sista steg.
 
 ## Stil
 Grafikstil: **3D (three.js)** – 3D vann med 15 poäng mot 13 för både low poly och pixel, eftersom hela nöjet i ett hålspel är att se saker tippa och falla med riktig fysik. Det tar längre tid att bygga, men leksaksvärlden i målat trä och lera med mullvaden Mumsa ger ett eget utseende bland topp 10 utan att bryta mot vad spelarna väntar sig.

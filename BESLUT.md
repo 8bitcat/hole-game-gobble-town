@@ -1,0 +1,38 @@
+# Beslut – Hole Game: Gobble Town
+
+Varje rad är ett rekommenderat val som togs utan att fråga (uppdraget 2026-12-24).
+
+- **Stilen:** 3D low poly ritad i kod av Opus 5.6, enligt Carls kommentar vid släppet. Konceptets palett och figurer behålls. Inga köpta modeller.
+- **Kärnan:** egen fallfysik där föremål tippar över hålkanten. 120 banor i sex världar, alla provspelade av en robot: 0 omöjliga utan hjälpmedel.
+- **Kategori:** Games → Puzzle och Casual.
+- **Köpen:** de fem köpen och priserna i konceptet (0,99 / 2,99 / 3,99 / 5,99 / 11,99 $). Mynt säljs inte för pengar.
+- **Butiken syns i första passet när fem banor är klara:** K23 säger inga köpknappar i första passet, men App Review måste kunna hitta köpen. Inget erbjudande visas av sig självt före pass 3.
+- **Dagens gåva:** bonusen följer antalet speldagar. En missad dag tar ingenting.
+- **Hjälpmedel är avstängda i dagens beställning,** så att kompisar tävlar lika.
+- **Kompisarnas namn** väljs ur en lista, ingen fri text. Åldersgränsen blir 4+.
+- **iPhone, stående.** Ingen iPad i 1.0.
+- **Game Center används inte i 1.0,** kompistopplistan går genom den egna servern.
+- **Köpskyddet** (`js/kopskydd.js`, APPLE-FEL avsnitt D) är med från första bygget. Priset visas som «…» tills App Store har svarat.
+- **Inget i App Store-bilderna är tillagt i efterhand** utom rubriken och den stora Mumsa på bild 1. Banorna är riktiga spelbilder.
+
+## Avbockning före inskick (24 dec 2026)
+Provkört i Chromium på 390×844 (de, fi, pl, tr, es, ms, fr), 430×932 (sv, it) och 375×667 (nl) och i Safaris motor (en, de, nl, nb).
+- **K1–K7:** alla tryckytor minst 44 punkter, ingen knapp bakom en annan, ingen text klippt eller utanför. Butiken rullar 14 punkter på polska och 176 på den minsta telefonen (375×667).
+- **K8–K12:** paus sparar, en ruta åt gången, nästa mål med siffror, låsta saker säger vad som fattas.
+- **K13:** första föremålet nere efter 2–3 s, hålet växer efter cirka 8 s, första belöningen efter 14 s, bana 1 klar efter 21,5 s.
+- **K14–K15:** guiden går bara vidare när spelaren gör det den pekar på. Den kan hoppas över och öppnas från menyn.
+- **K16–K20:** filmat. Rutor tonar in och ut, mynt flyger till räknaren, stjärnorna tänds en i taget, bygget syns med damm och konfetti.
+- **K21:** butik_oppnad, erbjudande_visat, kop_start, kop, kop_avbrutet, kop_fel, kop_vantar, pengar_racker_inte och guide_steg_N finns.
+- **K22–K25:** köpet finns där bristen uppstår, prickar visar det som väntar.
+- **K26:** egen notisfråga före Apples. Betygsfrågan kommer aldrig ovanpå en annan ruta.
+- **K27:** sex butiksbilder med rubrik på 15 språk. Bild 1 visar kärnmomentet.
+- **Köpprov:** `tools/kop.cjs` GODKÄNT (alla fem köp från varje plats). Köpkollens prov: 5 av 5, även avbrutet, väntande, utan nät, sent köp, omstart, ny telefon och återställning. Inget riktigt köp i TestFlight är gjort än.
+- **Likhetskoll:** som mest 7 % mot ett annat spel (Build a Water Park), gräns 30 %.
+- **App Privacy:** sju rader, ingen spårning, publicerad.
+
+## Balans
+```
+I BALANS: Hole Game: Gobble Town – 14 av 18 mål klaras (mätt 2026-12-24 01:53 UTC)
+– Inte aktuellt: Väntan växer, Hoppa över väntan, Första hoppet är gratis: inget i spelet tar tid att bygga
+– Inte aktuellt: Gratisspelaren tjänar in ungefär hälften av valutan: ingen köpvaluta
+```
