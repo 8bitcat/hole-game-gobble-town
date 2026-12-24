@@ -7,6 +7,8 @@ const PRE = BUNDLE + '.', pris = {}, np = () => tillagg('NativePurchases'), prov
 let K = { ge() {}, har: () => false, bokford() {}, ager: () => false }, igang = false;
 export const koppla = (o) => { K = { ...K, ...o }; };
 export const prisFor = (k) => pris[k] || (np() ? '…' : VAROR[k].usd);
+// en ny vara visas först när App Store känner till den (den kan ligga i granskning medan spelet redan har den)
+export const saljs = (k) => !np() || !!pris[k];
 export const kopFinns = () => !!np() || prov;
 function ta(tx) {
   const id = String(tx?.productIdentifier || ''), k = id.startsWith(PRE) ? id.slice(PRE.length) : '', nr = String(tx?.transactionId || tx?.id || '');

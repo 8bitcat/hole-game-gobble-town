@@ -117,3 +117,4 @@ Carl: «efter några banor möta på andra hål (bottar och att man ska kunna sp
   - Inga priser i kronor ändrades. Efter 26 dagar har spelaren köpt alla uppgraderingar och rumsdelar och har mynt över till hjälpmedel.
 - Svaret efter rättningen: `I BALANS: Hole Game: Gobble Town – 14 av 18 mål klaras (mätt 2026-12-24 14:31 UTC)`. De fyra övriga är inte aktuella: spelet har ingen byggtid och ingen köpvaluta. Tiden mellan köpen är nu 4,9 minuter.
 - Guideprovet i WebKit 375×667 gav 1 FEL en gång av fem. Vilket steg det var sparades inte. De fyra senaste gångerna, tre av dem under belastning, var ALLT OK.
+- 24 dec: 1.0 (5) VALID och IN_BETA_TESTING, Carl är INSTALLED. Hela tredje satsen ovan. Inskicket 1.0 (1) är orört.

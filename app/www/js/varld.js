@@ -2,7 +2,7 @@
 import * as T from '../vendor/three.module.js';
 import { Form } from './form.js';
 import { form } from './modell.js';
-import { kantForm } from './kanter.js';
+import { kantForm, SKEN } from './kanter.js';
 import { Mumsa } from './mumsa.js';
 import { PRYLAR, hojd, bred } from './prylar.js';
 import { slump } from './banor.js';
@@ -12,7 +12,7 @@ import { MARK, gorMark } from './mark.js';
 import { AndraHal } from './andrahal.js';
 const PI = Math.PI, m4 = new T.Matrix4(), q = new T.Quaternion(), q2 = new T.Quaternion(), p = new T.Vector3(), sk = new T.Vector3(), fg = new T.Color();
 export const lerp = (a, b, f) => a + (b - a) * f;
-export const HAL = { value: new T.Vector4(0, 0, .5, 0) }, KAM = { value: new T.Vector3() }, TID = { value: 0 }, HAV = { value: 0 }, HALAR = { value: Array.from({ length: 7 }, () => new T.Vector4()) };   // HALAR: de andra hålen (x, z, radie)
+export const HAL = { value: new T.Vector4(0, 0, .5, 0) }, KAM = { value: new T.Vector3() }, TID = { value: 0 }, HAV = { value: 0 }, SNO = { value: 0 }, HALAR = { value: Array.from({ length: 7 }, () => new T.Vector4()) };   // HALAR: de andra hålen (x, z, radie)
 const ANDRA = 'uniform vec4 uHalar[7];\n', ANDRAHAL = (g) => `for (int i = 0; i < 7; i++) { float rl = uHalar[i].z; if (rl > 0.) { float l2 = length(vW.xz - uHalar[i].xy); ${g} } }`;
 // glimten på glas, metall och glasyr och en svag ljus kant uppåt. Räknas bara där solen når, så skuggorna förblir lugna.
 const GLIMT = `
@@ -25,13 +25,14 @@ const GLIMT = `
 export function sakMat({ guld, mark, ...extra } = {}) {
   const m = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, ...extra });
   m.onBeforeCompile = (s) => {
-    s.uniforms.uHal = HAL; s.uniforms.uKam = KAM; s.uniforms.uHalar = HALAR;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; attribute float glans; varying float vG;').replace('#include <project_vertex>', '#include <project_vertex>\nvG = glans;\nvec4 wq = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvW = (modelMatrix * wq).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vG; uniform vec4 uHal; uniform vec3 uKam; ' + ANDRA)
+    s.uniforms.uHal = HAL; s.uniforms.uKam = KAM; s.uniforms.uHalar = HALAR; s.uniforms.uSno = SNO;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; attribute float glans; varying float vG; varying float vSn;').replace('#include <project_vertex>', '#include <project_vertex>\nvG = glans; vSn = 0.;\nvec4 wq = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nvSn = step(.38, position.y); wq = instanceMatrix * wq;\n#endif\nvW = (modelMatrix * wq).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vG; varying float vSn; uniform float uSno; uniform vec4 uHal; uniform vec3 uKam; ' + ANDRA)
       .replace('#include <opaque_fragment>', GLIMT + '#include <opaque_fragment>')
       .replace('#include <color_fragment>', `#include <color_fragment>
       ${guld ? 'diffuseColor.rgb = vec3(1., .68, .13) * (.5 + .75 * dot(diffuseColor.rgb, vec3(.3, .6, .1)));' : ''}
       ${mark ? 'if (length(vW.xz - uHal.xy) < uHal.z * 1.04 && vW.y > -.4) discard; ' + ANDRAHAL('if (l2 < rl * 1.04 && vW.y > -.4) discard;') : ''}
+      ${guld || mark ? '' : 'if (uSno > .5 && vSn > .5) { vec3 nw = normalize(cross(dFdx(vW), dFdy(vW))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9, .95, 1.), smoothstep(.5, .72, nw.y)); }'}
       if (vW.y < 0.) diffuseColor.rgb *= clamp(1. + vW.y * .5 / uHal.z, .2, 1.);
       if (uHal.w > .5 && vW.y > .3 && vW.z - uHal.y > uHal.z * 1.12) { vec3 h = vec3(uHal.x, 0., uHal.y), d = normalize(uKam - h), v = vW - h; float a = length(v - d * dot(v, d)); float br = uHal.w > 1.5 ? uHal.z * 1.7 + 1.3 : uHal.z * 1.25 + .3; if (a < br) { vec2 f = mod(gl_FragCoord.xy, 4.); if (mod(f.x + f.y, 2.) < 1. || a < br * .78 && mod(f.x, 2.) < 1.) discard; } }`);
   };
@@ -44,6 +45,9 @@ const VATTEN = `if (vW.y < -.6) { float w = sin(vW.x * .9 + sin(vW.z * .7 + uTid
   diffuseColor.rgb += vec3(.16, .22, .24) * (smoothstep(.80, .84, w) - smoothstep(.93, .97, w) * .5);
   float kaj = max(abs(vW.x), abs(vW.z)) - uHav, sk = .34 + .16 * sin(vW.x * 1.7 + vW.z * 1.3 + uTid * 1.4) + .08 * sin(vW.x * 4.1 - vW.z * 3.3 - uTid); if (kaj < sk) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .96, .97), kaj < sk - .16 ? .75 : .35); }
 `;
+// skenet på marken runt en lysande kant
+const SKENFORM = (() => { const g = new T.RingGeometry(1.0, 2.1, 40, 1), n = g.attributes.position.count, f = new Float32Array(n * 4).fill(1); for (let i = 0; i < n; i++) f[i * 4 + 3] = Math.hypot(g.attributes.position.getX(i), g.attributes.position.getY(i)) < 1.5 ? 1 : 0; g.setAttribute('color', new T.BufferAttribute(f, 4)); g.rotateX(-PI / 2); return g; })();
+export function skenet(m, kant) { let s = m.userData.sken; if (!SKEN[kant]) { if (s) s.visible = false; return; } if (!s) { s = m.userData.sken = new T.Mesh(SKENFORM, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, opacity: .8, fog: false })); s.position.y = .035; s.renderOrder = 2; m.add(s); } s.visible = true; s.material.color.set(SKEN[kant][0]); }
 export class Varld {
   constructor(scen) { // scen: Scen ur scen.js
     this.S = scen; this.g = new T.Group(); this.t = 0; this.skak = 0; this.zoom = 1;
@@ -59,17 +63,19 @@ export class Varld {
     this.lampa = new T.PointLight('#ffd98a', 0, 0, 1.4); this.g.add(this.lampa);
     // pilen vid kanten som visar vägen till det som fattas
     this.pil = new T.Mesh(new Form().c('gul', 0, .34, .5, 4, 0, -.25, 0).klar(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthTest: false })); this.pil.renderOrder = 9; this.pil.visible = false; this.g.add(this.pil);
+    // magneten: två ringar som drar sig inåt, och streck efter sakerna som glider in
+    this.mag = new T.Group(); for (let i = 0; i < 3; i++) { const o = new T.Mesh(new T.RingGeometry(.93, 1, 56).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: '#fff0c2', transparent: true, opacity: 0, depthTest: false })); o.renderOrder = 7; this.mag.add(o); } this.magO = 0; this.streck = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-PI / 2).translate(-.5, 0, 0), new T.MeshBasicMaterial({ color: '#fff6dc', transparent: true, opacity: .75, depthTest: false }), 60); this.streck.frustumCulled = false; this.streck.count = 0; this.streck.renderOrder = 7; this.g.add(this.mag, this.streck);
     this.luft = new LUFT(this.g); this.typer = new Map(); this.andra = new AndraHal(this);
   }
   bygg(R, kant = 'jord') { // R = Runda
-    this.rensa(); const b = this.b = R.bana; this.R = R; this.M = MARK[b.varld]; this.t = 0; this.v = b.vand; this.kant.geometry = kantForm(kant); this.kantId = kant;
+    this.rensa(); const b = this.b = R.bana; this.R = R; this.M = MARK[b.varld]; this.t = 0; this.v = b.vand; this.kant.geometry = kantForm(kant); this.kantId = kant; skenet(this.kant, kant);
     this.fast = new T.Group(); this.g.add(this.fast); this.markGor(b); this.dekor(b);
     const per = new Map(); for (const k of R.saker) { const id = (k.guld ? '*' : '') + k.p.id; if (!per.has(id)) per.set(id, []); per.get(id).push(k); }
     for (const [id, l] of per) { const guld = id[0] === '*', o = new T.InstancedMesh(form(guld ? id.slice(1) : id), guld ? GULDMAT : MAT, l.length); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; l.forEach((k, i) => { k.inst = o; k.nr = i; k.f0 = 1; this.satt(k); }); this.fast.add(o); this.typer.set(id, { o, l }); }
     this.hog = null; if (this.v.has('sno')) { const l = R.saker.filter((k) => k.p.k === 1 && !k.gar && !k.ovanpa && !k.guld && Math.hypot(k.x - b.x, k.z - b.z) > 3.4); this.hog = { l, o: new T.InstancedMesh(new Form().s('#ffffff', 1, 0, 0, 0, 1, .8, 1, 1).klar(), MAT, l.length || 1), s: l.map(() => 1) }; this.hog.o.castShadow = true; this.hog.o.frustumCulled = false; l.forEach((k, i) => this.sattHog(k, i)); this.fast.add(this.hog.o); }
     this.S.stamning(this.M, this.v); this.luft.satt(this.v, b); this.kam = { x: R.x, z: R.z, d: null }; this.duck = 0; this.steg(0, R); this.S.scen.add(this.g); this.S.forbered(this.g);
   }
-  rensa() { if (!this.fast) return; this.andra.rensa(); this.fast.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.egen) o.geometry.dispose(); }); this.g.remove(this.fast); this.fast = null; this.typer.clear(); this.luft.rensa(); this.S.scen.remove(this.g); }
+  rensa() { if (!this.fast) return; this.andra.rensa(); this.fast.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.egen) o.geometry.dispose(); }); this.g.remove(this.fast); this.fast = null; this.typer.clear(); this.luft.rensa(); SNO.value = 0; this.S.scen.remove(this.g); }
   // golvet, kanten och omgivningen ritas i mark.js; här läggs murarna till
   markGor(b) {
     const { mark, upp, halv } = gorMark(b), o = new T.Mesh(mark, this.markMat), u = new T.Mesh(upp, MARKMAT), A = new Form(); o.receiveShadow = u.receiveShadow = u.castShadow = true; o.egen = u.egen = 1; HAV.value = halv; this.fast.add(o, u);
@@ -111,8 +117,13 @@ export class Varld {
     // Mumsa tittar upp, duckar när något ramlar och tittar åt det håll man styr
     const M = this.mumsa; let nara = 0; for (const k of R.fysik.vakna) if (k.ryms && k.y < .35 && Math.hypot(k.x - R.x, k.z - R.z) < r * 1.1) nara = Math.max(nara, k.p.k > 2 ? 1 : .55); this.duck += ((nara ? nara : 0) - this.duck) * Math.min(1, dt * (nara ? 14 : 4)); const vx = R.vx / 5, vz = R.vz / 5; this.lx = lerp(this.lx || 0, vx, Math.min(1, dt * 6)); this.lz = lerp(this.lz || 0, vz, Math.min(1, dt * 6));
     const ms = rr * .62; M.g.scale.setScalar(ms); M.g.position.set(R.x + this.lx * rr * .12, -rr * (.5 + this.duck * 1.6) + Math.sin(this.t * 2.4) * rr * .02, R.z - rr * .06 + this.lz * rr * .08); M.g.rotation.set(-.98 - this.lz * .18, this.lx * .45, -this.lx * .1); M.titta(this.lx * 1.2, -this.lz + .4); M.rora(this.t); M.armar.forEach((a, i) => { a.position.y = -.12 + Math.sin(this.t * 3 + i) * .03; });
-    this.lampa.position.set(R.x, rr * 1.4 + .8, R.z); this.luft.steg(dt, this.t, R, this.kam);
+    this.magnetSteg(dt, R); this.lampa.position.set(R.x, rr * 1.4 + .8, R.z); this.luft.steg(dt, this.t, R, this.kam);
     this.kamera(dt, R, styr);
+  }
+  magnetSteg(dt, R) {
+    this.magO += ((R.magnet > 0 ? 1 : 0) - this.magO) * Math.min(1, dt * 7); const M = this.mag, S = this.streck; M.visible = this.magO > .02; if (!M.visible) { S.count = 0; return; } const ute = R.r + 3.2, inne = R.r * 1.1;
+    M.position.set(R.x, .07, R.z); M.children.forEach((o, i) => { const f = i ? (this.t * .75 + i * .5) % 1 : 0; o.scale.setScalar(i ? ute + (inne - ute) * f : ute); o.material.opacity = this.magO * (i ? Math.sin(f * PI) * .6 : .6); }); let n = 0;
+    for (const k of R.fysik.vakna) { if (n >= 60 || k.borta || k.y < 0) continue; const v = Math.hypot(k.vx, k.vz); if (v < 1.2) continue; const l = Math.min(1.5, v * .22) + k.r; S.setMatrixAt(n++, m4.compose(p.set(k.x, .12, k.z), q.setFromAxisAngle(sk.set(0, 1, 0), Math.atan2(-k.vz, k.vx)), sk.set(l, 1, Math.min(.14, k.r * .5)))); } S.count = n; S.instanceMatrix.needsUpdate = true;
   }
   kamera(dt, R) {
     const C = this.S.kam, K = this.kam, fov = this.S.fov, asp = this.S.asp, bredd = 7.4 + R.r * 5.2, h = Math.tan(fov * PI / 360), d = Math.max(bredd / (2 * h * asp), (10 + R.r * 7) / (2 * h)) * this.zoom; K.d = K.d === null ? d : lerp(K.d, d, Math.min(1, dt * 2.2)); const f = Math.min(1, dt * 5.5), g = Math.max(0, this.b.B - bredd * .33); K.x = lerp(K.x, Math.max(-g, Math.min(g, R.x)), f); K.z = lerp(K.z, Math.max(-this.b.B + 3, Math.min(this.b.B - 1, R.z)), f);

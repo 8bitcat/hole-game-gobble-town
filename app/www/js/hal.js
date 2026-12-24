@@ -19,7 +19,7 @@ const RUTOR = [];
 // R: { t, bana, fysik, halar }, ryms(H, k), vill(H, k) → värde, slump(). aggr = jagar andra hål
 export function tank(R, H, dt) {
   H.tankT -= dt; const hot = [], byte = []; let fx = 0, fz = 0, rad = 0;
-  for (const o of R.halar) { if (o === H || !o.lever || o.skydd > 0) continue; const dx = o.x - H.x, dz = o.z - H.z, d = Math.hypot(dx, dz); if (o.r > H.r * R.atMarg && d < o.r + H.r + 3.5 + H.skicklig * 5) { const v = 1 / Math.max(.4, d - o.r); fx -= dx / d * v; fz -= dz / d * v; hot.push(o); if (d < o.r * 1.5 + 2) rad = 1; } else if (H.r > o.r * R.atMarg * 1.04 && d < H.r * 3 + 7 * H.skicklig && H.skydd <= 0) byte.push([d, o]); }
+  for (const o of R.halar) { if (o === H || !o.lever || o.skydd > 0 || R.van?.(H, o)) continue; const dx = o.x - H.x, dz = o.z - H.z, d = Math.hypot(dx, dz); if (o.r > H.r * R.atMarg && d < o.r + H.r + 3.5 + H.skicklig * 5) { const v = 1 / Math.max(.4, d - o.r); fx -= dx / d * v; fz -= dz / d * v; hot.push(o); if (d < o.r * 1.5 + 2) rad = 1; } else if (H.r > o.r * R.atMarg * 1.04 && d < H.r * 3 + 7 * H.skicklig && H.skydd <= 0) byte.push([d, o]); }
   if (hot.length) { const g = R.bana.B; if (Math.abs(H.x) > g - 4) fz += Math.sign(fz || 1) * .6; if (Math.abs(H.z) > g - 4) fx += Math.sign(fx || 1) * .6; const l = Math.hypot(fx, fz) || 1; H.sx = fx / l; H.sz = fz / l; if (rad && H.skicklig > .4) H.villRusa = 1; H.mal = null; return; }
   if (H.jagar && (!H.jagar.lever || H.r <= H.jagar.r * R.atMarg || (H.jagT -= dt) < 0)) H.jagar = null;
   if (!H.jagar && byte.length && H.tankT <= 0 && R.t > R.lugn && R.slump() < .25 + H.skicklig * .5) { byte.sort((a, b) => a[0] - b[0]); H.jagar = byte[0][1]; H.jagT = 1.5 + H.skicklig * 3; }

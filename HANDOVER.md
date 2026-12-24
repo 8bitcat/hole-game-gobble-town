@@ -15,6 +15,7 @@
 - Omritningen: `spel/js/form.js` (ritverktyget), `delar.js`, `modell.js` + `modell2.js` (föremålen), `mark.js` (marken), `ark.html?v=<värld|kanter|mumsa>` visar modellerna. Före/efter: `node tools/omritning.cjs efter [varldar,rum,vader,ark,ikon]`.
 
 ## Läget
+- **1.0 (5) ligger i TestFlight sedan 24 dec** med hela apprapporten (35 av 38 delar). Kvar: p1 (testköp på Carls telefon), p2 och p8 (när 1.0 är ute).
 - **1.0 (1) väntar på granskning med den gamla grafiken.** Rör inte inskicket, bilderna eller bygget där. Omritningen (Opus 5.6) ligger i 1.0 (2) och 1.0 (3), bara i TestFlight. Storstaden, andra hål och pånyttfödelse finns från 1.0 (4).
 - **1.0 (1) och (2) har 23 AI-ljudfiler som inte är godkända.** Från 1.0 (3) och 1.0.1 görs allt ljud i kod (`spel/js/ljud.js`, prov `node tools/ljudkoll.cjs`). Filerna ligger i `tools/ljud/ai-ljud/audio/`, som inte byggs med. `app/build.mjs` stoppar om en ljudfil hamnar i paketet. Nästa appversion byggs från main och får alltså inte heller med dem.
 - **Direkt när 1.0 är READY_FOR_SALE, i den här ordningen:**

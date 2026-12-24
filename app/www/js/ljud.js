@@ -1,7 +1,7 @@
 // Allt ljud görs här i kod med WebAudio: pizzicato, klarinett, marimba och träklossar, plopp, dunsar och mynt. Inga ljudfiler.
 import { minne } from './telefon.js';
 const VAL = { musik: true, effekter: true, ...minne.las('ljud', {}) };
-let A = null, buss = {}, brus = null, vill = 'grotta', spelas = null, filter = null, oppet = 1; const NIVA = { musik: .55, effekter: .75 }, nyss = {};
+let A = null, buss = {}, brus = null, vill = 'grotta', spelas = null, filter = null, oppet = 1, tempo = 1; const NIVA = { musik: .55, effekter: .75 }, nyss = {};
 export async function vackLjud() {
   if (A) { if (A.state !== 'running' && !document.hidden) A.resume()?.catch?.(() => {}); return; }
   try { A = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
@@ -60,15 +60,17 @@ function takta() {
     const vers = [L.a, L.a, L.b, L.a, null, L.b][del]; const m = TAL.indexOf(vers ? vers[i][s] : '.'); if (m >= 0) { const f = N(L.g + 12 + m - (lugn ? 0 : S.namn === 'bana2' ? 12 : 0)), led = del === 2 ? (L.led === 'klar' ? 'marimba' : 'klar') : L.led; ROST[led](f, t, .3, ut); if (oppet > .6 && !lugn) ROST.marimba(f * 2, t, .07, ut); }
     if (del === 4 && !(s & 1)) ROST.marimba(N(L.g + 12 + (rot + [0, terts, 7, terts][s >> 1]) % 12), t, .2, ut);                         // mellanspel: brutna ackord
     if (lugn) { if (s === 4) sus(t, .09, .05, 3800, { ut }); } else { if (s === 2 || s === 6) sus(t, .06, .1, 2400, { ut }); if (oppet > .3 && [0, 3, 5].includes(s)) tra(s ? 900 : 660, t, .09, ut); if (S.namn === 'bana2' && !(s & 1)) sus(t, .03, .05, 7000, { typ: 'highpass', ut }); }
-    S.slag++; S.nasta += L.st;
+    S.slag++; S.nasta += L.st / tempo;
   }
 }
 export async function musik(namn) {
-  vill = namn; if (!A || !NOT[namn] || spelas?.namn === namn) return; const nu = A.currentTime, f = spelas; if (f) { f.g.gain.cancelScheduledValues(nu); f.g.gain.setTargetAtTime(0, nu, .2); setTimeout(() => f.g.disconnect(), 1800); }
+  vill = namn; tempo = 1; if (!A || !NOT[namn] || spelas?.namn === namn) return; const nu = A.currentTime, f = spelas; if (f) { f.g.gain.cancelScheduledValues(nu); f.g.gain.setTargetAtTime(0, nu, .2); setTimeout(() => f.g.disconnect(), 1800); }
   const g = A.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(1, nu, .3); g.connect(buss.musik); spelas = { namn, g, slag: 0, nasta: nu + .15 };
 }
 // musiken låter dovt när hålet är litet och får fler instrument när det växer (0–1)
 export function musikOppen(v) { oppet = v; filter?.frequency.setTargetAtTime(klang(), A.currentTime, .5); }
+// slutet av en match: samma låt i högre takt
+export function musikFart(v) { tempo = v; }
 export const ljudVal = () => VAL;
 export function ljudSatt(k, pa) { VAL[k] = pa; minne.spara('ljud', VAL); buss[k]?.gain.setTargetAtTime(pa ? NIVA[k] : 0, A.currentTime, .05); }
 document.addEventListener('visibilitychange', () => { if (A) document.hidden ? A.suspend() : A.resume(); });
