@@ -75,3 +75,16 @@ Carl: «efter några banor möta på andra hål (bottar och att man ska kunna sp
 - Prov: `node tools/guidestor.cjs` (även `WEBKIT=1 W=375 H=667`) ska svara ALLT OK före varje bygge.
 - 24 dec: 1.0 (4) VALID och IN_BETA_TESTING, Carl är INSTALLED. Storstaden, kompisrum, andra hål, pånyttfödelse och guiderättningarna. I BALANS (mätt 24 dec 11:41 UTC). Inskicket 1.0 (1) är orört.
 - **Apprapporten (24 dec):** 38 förslag i sex flikar, 33 kan gå som självuppdatering. Ingen kod ändrad, Carl väljer i rapporten. https://kingensdator.taildec823.ts.net/rapport/hole-game-gobble-town/
+
+## Apprapportens 38 förslag, första satsen (24 dec): matchen, menyerna och animationerna
+- **u1** Alla hål börjar runt mittkorsningen, så minst två syns direkt. En pil vid skärmkanten visar närmaste hål och dess storlek.
+- **u2** Vit ring och «Du» vid det egna hålet när ett annat är nära. Lika stora hål glider isär.
+- **u3** Hemskärmen har fem ikoner: Dagens och Veckans ligger i Uppdrag, Kanter och Museum i Samling. Bara en röd prick i taget.
+- **u4** Pånyttfödelsens knapp går i full bredd. **u6** «Leta på bana …» ligger överst i museet.
+- **u5** Kompisrummet öppnas direkt med kod, platser och «Starta med bottar». Utan nät står det vad man kan göra.
+- **u7** «… åt dig!» ligger högre upp och topplistan har tre rader.
+- **m1** Storleken visas vid hålet när man växer. **m2** Efter bana 3 åker kameran upp, Storstaden visas och guiden pekar på knappen.
+- **m3** Bana 7: spelet stannar 1,7 s första gången ett annat hål syns: «Större äter mindre!». **m4** Pånyttfödelsen visar i två bildrader vad som börjar om och vad som behålls.
+- **a1** Ceremoni vid pånyttfödelsen, 3 s, ett tryck hoppar över. **a2** Placeringen visas först när någon leder och hoppar inte vid lika. **a3** Magneten har ringar och strimmor.
+- **a4** Ett uppätet hål snurrar ner, 0,2 s slow motion (inte i kompismatcher) och poängen flyger till placeringen. **a5** Låset spricker på en ny stadsdel. **a6** Sista tio sekunderna: klockan slår, kanten glöder, musiken går fortare. **a7** Kronorna räknas in en och en.
+- Prov: `node tools/nyttprov.cjs a|b`.

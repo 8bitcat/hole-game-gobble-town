@@ -34,10 +34,12 @@ class Spel {
   // ---------- varje bildruta ----------
   steg(dt) {
     if (this.lage === 'runda' && this.slag === 'stad') this.stadSteg(dt);
-    else if (this.lage === 'runda') { const R = this.R, stilla = this.paus > 0 || this.intro; if (this.guide?.igang && R.kvar < 12) R.kvar = 12; if (!stilla) R.steg(dt); else if (R.slut) R.fysik.steg(dt); this.varld.steg(dt, R); if (!stilla) { this.ui.hudSteg(); this.led(dt); } if (this.scen.natt) this.varld.lampa.intensity = R.r * 11 + 9; }
+    else if (this.lage === 'runda') { const R = this.R; if (this.visaT > 0) this.visaT -= dt; else this.forstaRival(); const stilla = this.paus > 0 || this.intro || this.visaT > 0; if (this.guide?.igang && R.kvar < 12) R.kvar = 12; if (!stilla) R.steg(dt); else if (R.slut) R.fysik.steg(dt); this.varld.steg(dt, R); if (!stilla) { this.ui.hudSteg(); this.led(dt); } if (this.scen.natt) this.varld.lampa.intensity = R.r * 11 + 9; }
     else if (this.lage === 'hem') this.grotta.steg(dt, this.t);
     this.guide?.stall(this.t); this.scen.rita(this.t);
   }
+  // bana 7: första gången ett annat hål kommer in i bild stannar spelet en stund och säger vad som gäller
+  forstaRival() { const R = this.R, S = F.S; if (S.sett.riv || !R.rival || !R.gang || R.slut || this.paus) return; const H = R.rival.l.find((h) => { if (!h.lever) return false; const p = this.varld.skarm(h.x, 0, h.z); return p.x > 40 && p.x < innerWidth - 40 && p.y > 190 && p.y < innerHeight - 170; }); if (!H) return; S.sett.riv = 1; F.spara(); this.visaT = 1.7; R.styr(0, 0); this.varld.andra.lys(H); ljud('gava', .6); this.ui.lapp(t('j.storre'), innerWidth / 2, innerHeight * .36, 'gul bryt'); }
   pausa() { if (this.lage === 'runda') this.paus = 1; } arkStangt(v) { if (v === 'rum' && this.lage === 'hem') this.lamnaRum(); if (this.lage === 'hem') { this.ui.hem(); this.grotta.synka(F.nastaDel()); } if (this.lage === 'runda' && !this.ui.iRuta) this.paus = 0; }
   // bilderna hämtas i förväg, så att ingen ruta visas tom
   async forladda() { const l = await fetch('assets/ikon/lista.json').then((r) => r.json()).catch(() => []); this.bilder = []; for (let i = 0; i < l.length; i += 24) { await Promise.all(l.slice(i, i + 24).map((n) => { const b = new Image(); b.src = `assets/ikon/${n}.png`; this.bilder.push(b); return b.decode().catch(() => {}); })); } }
@@ -86,7 +88,7 @@ class Spel {
   startaRunda(slag, n, direkt) {
     if (this.ui.oppet) { this.ui.oppet = null; $('ark').classList.add('bort'); setTimeout(() => { $('ark').className = ''; $('ark').innerHTML = ''; }, 200); }
     const S = F.S, gor = () => {
-      this.lamnaStaden(); this.storT = this.storL = -9; this.slag = slag; this.n = n; const b = slag === 'bana' ? bana(n) : slag === 'dagens' ? dagens() : veckans(veckoNr(), n); if (this.lage === 'hem') this.grotta.dolj(); this.lage = 'runda'; K.remove('hemma', 'rival'); K.add('runda'); this.paus = 0;
+      this.lamnaStaden(); this.storT = this.storL = -9; this.slag = slag; this.n = n; const b = slag === 'bana' ? bana(n) : slag === 'dagens' ? dagens() : veckans(veckoNr(), n); if (this.lage === 'hem') this.grotta.dolj(); this.lage = 'runda'; K.remove('hemma', 'rival'); K.add('runda'); this.paus = this.visaT = 0;
       this.R = new Runda(b, slag === 'dagens' ? {} : S.upp, (h, d) => this['v_' + h]?.(d)); this.varld.bygg(this.R, S.kant); this.varld.in(); this.varld.lampa.intensity = 0; this.varld.peka(null); this.stilla = 0; K.toggle('rival', !!this.R.rival); if (this.R.rival) this.varld.andra.bygg(this.R.rival.l);
       this.ui.hud(this.R, slag === 'bana' ? `${t('h.bana', '')}<b>${n}</b>` : slag === 'dagens' ? `${bild('dagens').replace('<img', '<img style="width:26px;height:26px"')}${t('h.dagens')}` : `${t('h.vecka')}<b>${n + 1}/5</b>`, slag !== 'dagens'); this.ui.hudSteg(); musik(['bana1', 'bana2'][b.w % 2]); musikOppen(.12); stat('bana_start', { plats: slag + (n ?? '') }); this.fysikLjud();
       if (slag === 'bana' && n === 1 && !S.sett.guide) { this.guide = new Guide(this); this.intro = 0; } else this.bestallning(b);
@@ -108,7 +110,7 @@ class Spel {
   }
   v_vaxer(n) { this.varld.vax = 1; ljud('vaxer'); skaka(16); musikOppen(Math.min(1, .12 + n * .125)); const p = this.vid(); this.ui.lapp(t('b.storre'), p.x, p.y - 70, 'stor'); this.varld.luft.gnista(this.R.x, .3, this.R.z, 16, '#ffe08a', 5); this.guide?.vaxer(); }
   v_malklart() { ljud('stjarna', .7); }
-  v_stor(k) { const nu = this.R.t; if (nu - (this.storT ?? -9) > .5) { this.storT = nu; ljud('duns', .25, 1.4); if (nu - (this.storL ?? -9) > 6 && !this.guide?.igang) { this.storL = nu; const p = this.varld.skarm(k.x, k.h, k.z); this.ui.lapp(k.last ? t('b.last') : k.p.k > this.R.storlek ? t('b.forstor2', k.p.k) : t('b.forstor'), p.x, p.y); } } }
+  v_stor(k) { const nu = this.R.t; this.varld.andra.stl = 1.4; if (nu - (this.storT ?? -9) > .5) { this.storT = nu; ljud('duns', .25, 1.4); if (nu - (this.storL ?? -9) > 6 && !this.guide?.igang) { this.storL = nu; const p = this.varld.skarm(k.x, k.h, k.z); this.ui.lapp(k.last ? t('b.last') : k.p.k > this.R.storlek ? t('b.forstor2', k.p.k) : t('b.forstor'), p.x, p.y); } } }
   v_duns({ v }) { if (v > 3 && this.t - this.dunsT > .12) { this.dunsT = this.t; ljud(Math.random() < .5 ? 'skrammel' : 'duns', Math.min(.6, v * .06), 1.2); } }
   hallapp(x, c) { const p = this.vid(); this.ui.lapp(x, p.x, p.y - 60, c); }
   v_klocka() { ljud('klocka'); this.hallapp(t('b.sek', B.KLOCKA), 'gul'); this.ui.flyg('klocka', this.vid().x, this.vid().y, 'tid', 1); } v_chili() { ljud('nys'); this.varld.skak = .9; this.hallapp(t('b.minsek', B.CHILI), 'rod'); this.varld.luft.gnista(this.R.x, .4, this.R.z, 18, '#ff7a3a', 6); studs($('tid')); } v_krymp() { ljud('oj'); this.varld.skak = .7; this.hallapp(t('b.krympt'), 'rod'); }
@@ -137,8 +139,13 @@ class Spel {
   // hem med vinsten: mynten flyger in i räknaren
   async hemMed(ark) {
     const f = this.hemMynt ?? F.S.mynt; this.hemMynt = undefined; this.ui.visatMynt = f; const w = Math.min(5, Math.floor(F.S.bana / 20)); await this.visaHem(); const n = F.S.mynt - f; if (n > 0) { this.ui.flyg('mynt', innerWidth / 2, innerHeight * .5, 'r-mynt', 10); this.ui.raknaMynt(f); } else this.ui.visatMynt = undefined;
-    if (this.guide?.igang) { setTimeout(() => this.guide.till('bygg'), 900); return; } if (w > 0 && F.varldOppen(w) && !F.S.sett['v' + w]) { F.S.sett['v' + w] = 1; F.spara(); if (!F.delSteg(w, 0)) { await vanta(900); await this.oppna(w); return; } } if (ark) { await vanta(500); this.ui.ark(ark); return; }
+    if (this.guide?.igang) { setTimeout(() => this.guide.till('bygg'), 900); return; } if (w > 0 && F.varldOppen(w) && !F.S.sett['v' + w]) { F.S.sett['v' + w] = 1; F.spara(); if (!F.delSteg(w, 0)) { await vanta(900); await this.oppna(w); return; } } if (F.oppen('stad') && !F.S.sett.stadsc && !F.S.stad.matcher) { F.S.sett.stadsc = 1; F.spara(); if (ark !== 'stad') { await this.visaStaden(); return; } } if (ark) { await vanta(500); this.ui.ark(ark); return; }
     if (F.S.bana >= 3 && notis.kanFraga() && !this.fragad) { this.fragad = 1; await vanta(1300); if (this.lage !== 'hem' || this.ui.oppet) return; const v = await this.ui.visa(`${bild('mumsa-vinka', 'mumsa')}<h2>${t('o.titel')}</h2><p>${t('o.text', notis.timmen())}</p>${kn(t('o.ja'), 'rut', { d: 'ja', c: 'gron stor bred' })}${kn(t('o.nej'), 'rut', { d: 'x', c: 'ljus bred' })}`); if (v === 'ja') notis.fragaApple(); else notis.nejTack(); }
+  }
+  // Storstaden öppnas: kameran åker upp ur grottan, staden visas och guiden pekar på knappen
+  async visaStaden() {
+    const h = $('hem'), g = this.grotta; await vanta(500); h.classList.add('undan'); g.maly = rumY(0) + 5.2; ljud('gava'); await vanta(900); if (this.lage !== 'hem') return; ljud('fanfar'); skaka(25); for (const x of [-2.4, 0, 2.4]) g.luft.konfetti(x, rumY(0) + 9, 2, 34, 6);
+    const e = document.createElement('div'); e.id = 'stadsc'; e.innerHTML = `<h2>${t('h.stad')}</h2><div>${[0, 1, 2, 3, 4, 5].map((d) => bild('del' + d)).join('')}</div>`; document.body.append(e); await vanta(2300); e.classList.add('bort'); setTimeout(() => e.remove(), 300); if (this.lage !== 'hem') return; g.till(F.nastaDel()?.rum ?? 0); h.classList.remove('undan'); this.ui.hem(); await vanta(350); if (this.lage === 'hem' && !this.ui.oppet && !this.guide?.igang) this.guide = new Guide(this, 'stad');
   }
   async v_slut(kvar) {
     const R = this.R, S = F.S; this.varld.peka(null); this.spak.pa = false; $('spak').classList.remove('pa'); ljud('oj'); await vanta(500); if (this.R !== R) return; const nara = kvar.reduce((a, q) => a + q.n, 0) <= 3, rad = `<div class="bestr">${kvar.map((m) => `<div class="pl">${bild(m.id)}${m.n}</div>`).join('')}</div>`, kan = !R.fortsatt && this.slag !== 'dagens' && !this.guide?.igang, rakar = S.mynt >= B.FORTSATT.mynt, tips = S.forlust % 4;

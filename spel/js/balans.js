@@ -74,6 +74,7 @@ export const KOP = {
 
 // ----- Storstaden: match mot andra hål -----
 export const STAD = {
+  start: [[0, 0], [-4.4, -7.5], [4.4, 7.5], [4.4, -7.5], [-4.4, 7.5], [0, -14], [0, 14], [9.5, 0]],   // platserna runt mittkorsningen
   tid: 150, oppnar: 3,                                                  // sekunder per match, öppnas efter bana 3
   radie: [...RADIE, 3.95, 4.9, 6.1, 7.6, 9.4, 11.6], plats: [...PLATS, 3.7, 4.6, 5.75, 7.15, 8.8, 10.9], max: 14,
   xp: [...XP, 380, 640, 1050, 1700, 2700, 4300],

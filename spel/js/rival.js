@@ -23,7 +23,9 @@ export class Rivaler {
       if (H.dod > 0) { if ((H.dod -= dt) <= 0) { H.dod = 0; H.skydd = 3; H.niva = Math.max(1, Math.min(H.niva, R.niva - 1)); H.xp = NIVA_XP[H.niva]; H.r = RADIE[H.niva] * .3; this.plats(H); } continue; }
       H.skydd = Math.max(0, H.skydd - dt); H.vax = Math.max(0, H.vax - dt * 2.2); H.r += (RADIE[H.niva] - H.r) * Math.min(1, dt * 6); H.tagna ||= 0; tank(this, H, dt); const v = (FART.bas + FART.perStorlek * H.niva) * RIVAL.fart; flytta(H, this.bana, dt, H.sx * v, H.sz * v, R.is);
       if (!(H.vantT > R.t)) for (const k of R.fysik.nara(H.x, H.z, H.r + 1.5)) if (!k.borta && !k.svald && !k.vaken && Math.hypot(k.x - H.x, k.z - H.z) < H.r * .9 && this.ryms(k, H) && this.vill(H, k)) { sjunk(R, k, H); H.tagna++; H.xp += XP[k.p.k] * RIVAL.vaxt; H.vantT = R.t + RIVAL.tugg; while (H.niva < Math.min(8, R.niva + 1, R.bana.stor || 8) && H.xp >= NIVA_XP[H.niva + 1]) { H.niva++; H.vax = 1; } break; }
-      const J = this.jag, d = Math.hypot(H.x - R.x, H.z - R.z); if (H.skydd > 0 || J.skydd > 0) continue;
+      const J = this.jag; let d = Math.hypot(H.x - R.x, H.z - R.z); const m = (H.r + R.r) * .94, st = Math.max(H.r, R.r) >= Math.min(H.r, R.r) * STAD.atMarg && H.niva !== R.storlek;
+      if (d < m && !st) { const a = d < .01 ? 1 : Math.atan2(H.z - R.z, H.x - R.x), s = (m - d) * Math.min(1, dt * 9), g = this.bana.B - H.r * .35; H.x = Math.max(-g, Math.min(g, H.x + Math.cos(a) * s)); H.z = Math.max(-g, Math.min(g, H.z + Math.sin(a) * s)); d += s; }   // lika stora hål glider isär
+      if (H.skydd > 0 || J.skydd > 0) continue;
       if (R.r >= H.r * STAD.atMarg && R.storlek > H.niva && d < R.r * STAD.atNara) { H.dod = RIVAL.bort; H.dodAv = J; H.dx = H.x; H.dz = H.z; H.dr = H.r; R.kvar += RIVAL.vinst; R.vid('atrival', H); R.oka(XP[H.niva]); }
       else if (H.r >= R.r * STAD.atMarg && H.niva > R.storlek && d < H.r * STAD.atNara) { R.kvar = Math.max(.1, R.kvar - RIVAL.tapp); J.skydd = 4; R.x = R.bana.x; R.z = R.bana.z; R.vx = R.vz = 0; H.jagar = null; R.vid('rivalat', H); }
     }

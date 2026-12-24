@@ -59,6 +59,8 @@ export class Varld {
     this.lampa = new T.PointLight('#ffd98a', 0, 0, 1.4); this.g.add(this.lampa);
     // pilen vid kanten som visar vägen till det som fattas
     this.pil = new T.Mesh(new Form().c('gul', 0, .34, .5, 4, 0, -.25, 0).klar(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthTest: false })); this.pil.renderOrder = 9; this.pil.visible = false; this.g.add(this.pil);
+    // magneten: två ringar som drar sig inåt, och streck efter sakerna som glider in
+    this.mag = new T.Group(); for (let i = 0; i < 3; i++) { const o = new T.Mesh(new T.RingGeometry(.93, 1, 56).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: '#fff0c2', transparent: true, opacity: 0, depthTest: false })); o.renderOrder = 7; this.mag.add(o); } this.magO = 0; this.streck = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-PI / 2).translate(-.5, 0, 0), new T.MeshBasicMaterial({ color: '#fff6dc', transparent: true, opacity: .75, depthTest: false }), 60); this.streck.frustumCulled = false; this.streck.count = 0; this.streck.renderOrder = 7; this.g.add(this.mag, this.streck);
     this.luft = new LUFT(this.g); this.typer = new Map(); this.andra = new AndraHal(this);
   }
   bygg(R, kant = 'jord') { // R = Runda
@@ -111,8 +113,13 @@ export class Varld {
     // Mumsa tittar upp, duckar när något ramlar och tittar åt det håll man styr
     const M = this.mumsa; let nara = 0; for (const k of R.fysik.vakna) if (k.ryms && k.y < .35 && Math.hypot(k.x - R.x, k.z - R.z) < r * 1.1) nara = Math.max(nara, k.p.k > 2 ? 1 : .55); this.duck += ((nara ? nara : 0) - this.duck) * Math.min(1, dt * (nara ? 14 : 4)); const vx = R.vx / 5, vz = R.vz / 5; this.lx = lerp(this.lx || 0, vx, Math.min(1, dt * 6)); this.lz = lerp(this.lz || 0, vz, Math.min(1, dt * 6));
     const ms = rr * .62; M.g.scale.setScalar(ms); M.g.position.set(R.x + this.lx * rr * .12, -rr * (.5 + this.duck * 1.6) + Math.sin(this.t * 2.4) * rr * .02, R.z - rr * .06 + this.lz * rr * .08); M.g.rotation.set(-.98 - this.lz * .18, this.lx * .45, -this.lx * .1); M.titta(this.lx * 1.2, -this.lz + .4); M.rora(this.t); M.armar.forEach((a, i) => { a.position.y = -.12 + Math.sin(this.t * 3 + i) * .03; });
-    this.lampa.position.set(R.x, rr * 1.4 + .8, R.z); this.luft.steg(dt, this.t, R, this.kam);
+    this.magnetSteg(dt, R); this.lampa.position.set(R.x, rr * 1.4 + .8, R.z); this.luft.steg(dt, this.t, R, this.kam);
     this.kamera(dt, R, styr);
+  }
+  magnetSteg(dt, R) {
+    this.magO += ((R.magnet > 0 ? 1 : 0) - this.magO) * Math.min(1, dt * 7); const M = this.mag, S = this.streck; M.visible = this.magO > .02; if (!M.visible) { S.count = 0; return; } const ute = R.r + 3.2, inne = R.r * 1.1;
+    M.position.set(R.x, .07, R.z); M.children.forEach((o, i) => { const f = i ? (this.t * .75 + i * .5) % 1 : 0; o.scale.setScalar(i ? ute + (inne - ute) * f : ute); o.material.opacity = this.magO * (i ? Math.sin(f * PI) * .6 : .6); }); let n = 0;
+    for (const k of R.fysik.vakna) { if (n >= 60 || k.borta || k.y < 0) continue; const v = Math.hypot(k.vx, k.vz); if (v < 1.2) continue; const l = Math.min(1.5, v * .22) + k.r; S.setMatrixAt(n++, m4.compose(p.set(k.x, .12, k.z), q.setFromAxisAngle(sk.set(0, 1, 0), Math.atan2(-k.vz, k.vx)), sk.set(l, 1, Math.min(.14, k.r * .5)))); } S.count = n; S.instanceMatrix.needsUpdate = true;
   }
   kamera(dt, R) {
     const C = this.S.kam, K = this.kam, fov = this.S.fov, asp = this.S.asp, bredd = 7.4 + R.r * 5.2, h = Math.tan(fov * PI / 360), d = Math.max(bredd / (2 * h * asp), (10 + R.r * 7) / (2 * h)) * this.zoom; K.d = K.d === null ? d : lerp(K.d, d, Math.min(1, dt * 2.2)); const f = Math.min(1, dt * 5.5), g = Math.max(0, this.b.B - bredd * .33); K.x = lerp(K.x, Math.max(-g, Math.min(g, R.x)), f); K.z = lerp(K.z, Math.max(-this.b.B + 3, Math.min(this.b.B - 1, R.z)), f);
