@@ -1,0 +1,44 @@
+{
+ "namn": "Hole Game: Gobble Town",
+ "undertitel": "Loch-Puzzle: Alles fressen!",
+ "sokord": "schwarz,essen,schlucken,physik,io,wachsen,maulwurf,entspannend,offline,hungrig,stadt,spiele,löcher",
+ "reklamtext": "Neu: die Großstadt! Tritt gegen andere Löcher an, spiel mit Freunden und verschlinge alles vom Baum bis zum Wolkenkratzer.",
+ "beskrivning": "Maulwurfdame Mumsa wohnt unter Gobble Town und sammelt einfach alles. Du steuerst ihr Loch.\n\nJedes Level beginnt mit einer Bestellung: zehn Äpfel, vier Kisten und ein ganzer Marktstand. Schieb das Loch zuerst unter die kleinen Sachen. Sie kippen, wackeln und purzeln hinein. Das Loch wächst, und bald plumpsen Fässer, Bäume und sogar Häuser mit einem tiefen Plopp hinunter.\n\nDIE GROSSSTADT\n• Andere Löcher jagen dieselben Dinge. Friss alle, die kleiner sind als du\n• Spiel gegen Bots oder mit Freunden, jeder gegen jeden oder 2 gegen 2\n• Acht Stadtteile öffnen sich nach und nach, und jede Wiedergeburt bringt einen Bonus, der bleibt\n\nDIE BESTELLUNG\n• 120 von Hand abgestimmte Level in sechs Welten: Markt, Küche, Garten, Hafen, Spielzeugladen und Winterstadt\n• Alle paar Level etwas Neues: Stapel, Tiere auf der Flucht, verschlossene Truhen, Nebel, Eis, ein Spielzeugzug und mehr\n• Alles kippt und fällt wie in echt, so fühlt sich jeder Happen anders an\n\nDER BAU\n• Alles, was du verputzt, wird zu Münzen für Mumsas Zuhause\n• Baue 48 Teile in sechs Zimmern und vergolde sie danach\n• Mumsa gräbt weiter, während du weg bist\n• Finde 18 goldene Schätze für ihr Museum\n\nJEDEN TAG\n• Die Bestellung des Tages: ein Level, für alle gleich. Vergleiche deine Zeit mit Freunden\n• Jeden Tag ein Geschenk und jede Woche ein neues Spezial\n• Wähle aus 16 Rändern für dein Loch, von Pizzakruste bis Regenbogen\n\nSpiel mit einem Daumen, mit oder ohne Internet. Es gibt keine Werbung und keine Leben, auf die du warten musst. Jedes Level ist auch ohne Käufe zu schaffen.",
+ "nytt": "Neu: die Großstadt! Tritt gegen andere Löcher an, spiel mit Freunden und verschlinge alles vom Baum bis zum Wolkenkratzer.\n\n• Andere Löcher jagen dieselben Dinge. Friss alle, die kleiner sind als du\n• Spiel gegen Bots oder mit Freunden, jeder gegen jeden oder 2 gegen 2\n• Acht Stadtteile öffnen sich nach und nach, und jede Wiedergeburt bringt einen Bonus, der bleibt",
+ "bilder": [
+  "Verschlinge die ganze Stadt!",
+  "Friss die anderen Löcher!",
+  "Steuere Mumsas hungriges Loch!",
+  "Verputze die ganze Bestellung",
+  "Wachse, bis Häuser hineinfallen",
+  "Bau Mumsa ein gemütliches Heim",
+  "Entdecke sechs kleine Welten",
+  "Miss dich täglich mit Freunden"
+ ],
+ "kop": {
+  "matsack": [
+   "Mumsas Brotdose",
+   "Je 3 von allen Helfern und der Blumenrand"
+  ],
+  "hjalplada": [
+   "Helferkiste",
+   "Je 10 Magnete, größere Löcher und Uhren"
+  ],
+  "halkanter": [
+   "Rand-Sammlung",
+   "Acht neue Looks für dein Loch"
+  ],
+  "ryggsack": [
+   "Größerer Rucksack",
+   "12 Std. graben und täglich ein Helfer"
+  ],
+  "allt": [
+   "Alles im Bau",
+   "Alle Ränder, Rucksack und je 25 Helfer"
+  ],
+  "storstad": [
+   "Großstadt-Paket",
+   "3 leuchtende Ränder, Spur und Goldschild"
+  ]
+ }
+}

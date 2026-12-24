@@ -71,7 +71,7 @@ export const KOP = {
   matsack:   { usd: '$0.99', sek: 12, en: true, magnet: 3, storre: 3, tid: 3, kant: 'blomster', timmar: 72, pass: 3, bana: 10 },
   hjalplada: { usd: '$2.99', sek: 29, magnet: 10, storre: 10, tid: 10 },
   halkanter: { usd: '$3.99', sek: 39, en: true },
-  storstad:  { usd: '$2.99', sek: 29, en: true, kant: 'neon' },            // bara utseende: tre lysande kanter med spår och guldskylt
+  storstad:  { usd: '$2.99', sek: 39, en: true, kant: 'neon' },            // bara utseende: tre lysande kanter med spår och guldskylt
   ryggsack:  { usd: '$5.99', sek: 59, en: true },
   allt:      { usd: '$11.99', sek: 119, en: true, magnet: 25, storre: 25, tid: 25, pass: 5 },
 };

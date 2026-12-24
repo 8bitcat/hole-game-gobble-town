@@ -1,0 +1,44 @@
+{
+ "namn": "Hole Game: Gobble Town",
+ "undertitel": "Puzzle du trou : avale tout !",
+ "sokord": "noir,manger,engloutir,avaler,casse-tête,physique,io,taupe,grandir,relaxant,sans wifi,ville,jeux",
+ "reklamtext": "Nouveau : la grande ville ! Affronte d’autres trous, joue avec tes amis et avale tout, des arbres aux gratte-ciel.",
+ "beskrivning": "Mumsa la taupe vit sous Gobble Town et collectionne absolument tout. C'est toi qui guides son trou.\n\nChaque niveau commence par une commande : dix pommes, quatre caisses et un étal de marché tout entier. Glisse d'abord le trou sous les petits objets. Ils penchent, vacillent et dégringolent. Le trou grandit, et bientôt les tonneaux, les arbres et même les maisons y tombent avec un gros plouf.\n\nLA GRANDE VILLE\n• D’autres trous veulent les mêmes choses. Mange ceux qui sont plus petits que toi\n• Joue contre des bots ou avec tes amis, chacun pour soi ou à 2 contre 2\n• Huit quartiers s’ouvrent un par un, et chaque renaissance te donne un bonus que tu gardes\n\nLA COMMANDE\n• 120 niveaux réglés à la main dans six mondes : Marché, Cuisine, Jardin, Port, Jouets et Ville d'hiver\n• Une nouveauté tous les quelques niveaux : piles, animaux en fuite, coffres fermés, brouillard, glace, petit train et plus encore\n• Les objets basculent et tombent pour de vrai, alors chaque bouchée est différente\n\nLE TERRIER\n• Tout ce que tu avales se change en pièces pour la maison de Mumsa\n• Construis 48 éléments dans six salles, puis couvre-les d'or\n• Mumsa continue de creuser pendant ton absence\n• Trouve 18 trésors en or pour son musée\n\nCHAQUE JOUR\n• La commande du jour : un niveau, le même pour tout le monde. Compare ton temps avec tes amis\n• Un cadeau chaque jour et un nouveau défi chaque semaine\n• Choisis parmi 16 bords pour ton trou, de la croûte de pizza à l'arc-en-ciel\n\nJoue d'un seul pouce, avec ou sans internet. Il n'y a pas de pub et pas de vies à attendre. Tous les niveaux peuvent être terminés sans rien acheter.",
+ "nytt": "Nouveau : la grande ville ! Affronte d’autres trous, joue avec tes amis et avale tout, des arbres aux gratte-ciel.\n\n• D’autres trous veulent les mêmes choses. Mange ceux qui sont plus petits que toi\n• Joue contre des bots ou avec tes amis, chacun pour soi ou à 2 contre 2\n• Huit quartiers s’ouvrent un par un, et chaque renaissance te donne un bonus que tu gardes",
+ "bilder": [
+  "Avale toute la ville !",
+  "Mange les autres trous !",
+  "Guide le trou affamé de Mumsa !",
+  "Avale toute la commande",
+  "Grandis et avale des maisons",
+  "Crée un terrier douillet",
+  "Explore six petits mondes",
+  "Défie tes amis chaque jour"
+ ],
+ "kop": {
+  "matsack": [
+   "Goûter de Mumsa",
+   "3 bonus de chaque et le bord Fleurs"
+  ],
+  "hjalplada": [
+   "Boîte à bonus",
+   "10 aimants, 10 trous géants, 10 horloges"
+  ],
+  "halkanter": [
+   "Lot de bords",
+   "Huit nouveaux looks pour ton trou"
+  ],
+  "ryggsack": [
+   "Grand sac à dos",
+   "12 h de fouilles et un bonus par jour"
+  ],
+  "allt": [
+   "Tout le terrier",
+   "Bords, sac à dos et 25 bonus de chaque"
+  ],
+  "storstad": [
+   "Pack Grande ville",
+   "3 bords lumineux, traînée et plaque dorée"
+  ]
+ }
+}
