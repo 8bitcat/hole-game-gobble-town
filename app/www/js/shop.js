@@ -2,11 +2,11 @@
 import { BUNDLE } from './config.js';
 import { KOP } from './balans.js';
 import { FRAGA, tillagg, stat, stat8 } from './telefon.js';
-export const VAROR = KOP;   // sku → pris och innehåll står i balans.js. usd visas bara tills App Store har svarat med det riktiga priset.
+export const VAROR = KOP;   // sku → pris och innehåll står i balans.js. usd visas bara på webben, i appen står «…» tills App Store har svarat.
 const PRE = BUNDLE + '.', pris = {}, np = () => tillagg('NativePurchases'), prov = FRAGA.has('testkop');
 let K = { ge() {}, har: () => false, bokford() {}, ager: () => false }, igang = false;
 export const koppla = (o) => { K = { ...K, ...o }; };
-export const prisFor = (k) => pris[k] || VAROR[k].usd;
+export const prisFor = (k) => pris[k] || (np() ? '…' : VAROR[k].usd);
 export const kopFinns = () => !!np() || prov;
 function ta(tx) {
   const id = String(tx?.productIdentifier || ''), k = id.startsWith(PRE) ? id.slice(PRE.length) : '', nr = String(tx?.transactionId || tx?.id || '');
@@ -23,7 +23,7 @@ export async function kop(k, plats) {
   try {
     const tx = await np().purchaseProduct({ productIdentifier: PRE + k, productType: 'inapp', quantity: 1, isConsumable: !v.en });
     if (!ta(tx) && !tx?.transactionId) K.ge(k);
-    const p = prisFor(k); stat8('kop', k, parseFloat(p.replace(/[^\d.,]/g, '').replace(',', '.')) || v.sek, p.replace(/[\d.,\s]/g, '').slice(0, 3) || 'USD', plats);
+    const p = pris[k] || ''; stat8('kop', k, parseFloat(p.replace(/[^\d.,]/g, '').replace(',', '.')) || v.sek, p.replace(/[\d.,\s]/g, '').slice(0, 3) || 'SEK', plats);
     return 'ok';
   } catch (e) {
     const m = String(e?.message || e || '');
@@ -44,7 +44,7 @@ export async function aterstall(tyst) {
 export function oppnaButiken(andrat) {
   const n = np(); if (!n) return;
   n.addListener?.('transactionUpdated', (tx) => { const k = ta(tx); if (k) { if (!igang) stat('kop'); andrat(k); } });
-  n.getProducts({ productIdentifiers: Object.keys(VAROR).map((k) => PRE + k), productType: 'inapp' }).then((r) => {
+  n.getProducts({ productIdentifiers: Object.keys(VAROR).map((k) => PRE + k), productType: 'inapp', vantaTills: true }).then((r) => {
     for (const p of r?.products || []) { const k = String(p.identifier || p.productIdentifier || '').slice(PRE.length); if (VAROR[k] && p.priceString) pris[k] = String(p.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); }
     andrat(null);
   }).catch(() => {});
