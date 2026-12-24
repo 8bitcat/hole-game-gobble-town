@@ -106,3 +106,5 @@ h2 { font: 400 25px/1.08 Titan, Grand; margin: 0; letter-spacing: .2px; text-wra
 .jbar { position: absolute; left: 66px; right: 154px; top: calc(var(--t) + 86px); font: 400 13px/1 Titan, Grand; color: #ffb3a0; text-shadow: 0 0 4px #2b1d26, 0 2px 2px #2b1d26; display: flex; flex-direction: column; gap: 4px; } .jbar .stapel { background: #2b1d2699; } .jbar.liten { color: #ffd75e; animation: puls 1s infinite; }
 .lagen.tva { grid-template-columns: 1fr 1fr; } .lagen.tva .dl { min-height: 50px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 7px; } .lagen.tva .dl img { width: 30px; height: 30px; }
 .sma .vx { font-size: 14px; } .sma .vx img { width: 32px; height: 32px; }
+.delar { grid-template-columns: repeat(6, minmax(0, 1fr)); } .delar .dl { grid-column: span 2; } .delar .dl:nth-child(n+7) { grid-column: span 3; min-height: 100px; } .vint { --f: #e4f3fa; --m: #a9cfe0; } .vint img { width: 52px; height: 52px; }
+.delval { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }

@@ -66,7 +66,7 @@ export function kopDel(r, d) { if (delLage(r, d) !== 'ok') return 0; const s = d
 export const kopHjalpPris = 180;
 export function kopHjalp(k) { if (S.mynt < kopHjalpPris) return 0; S.mynt -= kopHjalpPris; S.hj[k]++; return kopHjalpPris; }
 export const nastaDel = () => { for (let s = 0; s < 2; s++) for (let r = 0; r < 6; r++) if (rumOppet(r)) { for (let d = 0; d < B.DELAR; d++) if (delSteg(r, d) === s) return { rum: r, del: d, steg: s, pris: B.delPris(r, d, s) }; } return null; };
-export const kantOppen = (id) => { const k = B.KANTER.find((x) => x.id === id); return k.kop ? ager(k.kop) : k.liga ? S.liga.kant > 0 : k.reb ? S.stad.reb >= k.reb : stjarnor() >= k.stj; };
+export const kantOppen = (id) => { const k = B.KANTER.find((x) => x.id === id); return k.kop ? ager(k.kop) : k.liga ? S.liga.kant > 0 : k.vinter ? (S.stad.vin | 0) >= k.vinter : k.reb ? S.stad.reb >= k.reb : stjarnor() >= k.stj; };
 export const allt = () => S.bana >= B.SISTA && delAntal() >= 96 && Object.keys(B.UPPG).every((k) => (S.upp[k] | 0) >= B.UPPG[k].max);
 
 // ----- Storstaden: kronor öppnar stadsdelar, pånyttfödelsen nollställer dem och ger en bonus som stannar -----
@@ -75,6 +75,8 @@ export const SISTADEL = B.STAD.delar.length - 1;
 export const hogstaDel = () => { let d = 0; while (d < SISTADEL && delOppen(d + 1)) d++; return d; };
 export const panyttKrav = () => B.REB.krav(S.stad.reb);
 export const kanPanytt = () => S.stad.reb < B.REB.max && S.stad.kronor >= panyttKrav();
+// vinterstaden: december och januari, efter telefonens datum
+export const vinter = () => { const m = new Date().getMonth(); return m === 11 || m === 0; };
 export function stadKlar(d, plats, atna, { bonus = 0, vinst = plats === 1 } = {}) { // plats 1–8 → { kronor, mynt, ny: öppnad stadsdel eller null, panytt: nu går det }
   const s = S.stad, hog = hogstaDel(), kunde = kanPanytt(), n = Math.max(B.STAD.oppnar, Math.min(S.bana, B.SISTA)); let kr = B.STAD.kronor[plats - 1] + Math.min(B.STAD.krHalMax, atna * B.STAD.krHal); if (d < hog) kr = Math.max(1, Math.round(kr * B.STAD.krGammal)); kr += bonus;
   const mynt = Math.round((B.MYNT.bana(n) + 2 * B.MYNT.stjarna(n)) * B.STAD.mynt[plats - 1] * (1 + B.REB.mynt(s.reb)) * faktor()); kronorPlus(kr); s.matcher++; if (vinst) s.vinster++; s.atna += atna; S.mynt += mynt; const nu = hogstaDel(); return { kronor: kr, mynt, ny: nu > hog ? nu : null, panytt: !kunde && kanPanytt() };

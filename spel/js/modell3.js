@@ -4,12 +4,12 @@ import { hjul, varv, krona } from './delar.js';
 const { PI, sin, cos } = Math, HORN = [-1, 1];
 const RUTA = new T.PlaneGeometry(1, 1);
 // platt ruta på en vägg: sida 0 = framsidan (+z), 1 = höger, 2 = baksidan, 3 = vänster; u = i sidled, ut = avståndet från mitten
-const ruta = (A, f, w, h, sida, u, y, ut) => { const a = sida * PI / 2, s = sin(a), c = cos(a); return A.lagg(RUTA, f, s * ut + c * u, y + h / 2, c * ut - s * u, 0, a, 0, w, h, 1, .05); };
+export const ruta = (A, f, w, h, sida, u, y, ut) => { const a = sida * PI / 2, s = sin(a), c = cos(a); return A.lagg(RUTA, f, s * ut + c * u, y + h / 2, c * ut - s * u, 0, a, 0, w, h, 1, .05); };
 // rader av fönster runt hela huset: w, d = mått, y0 = första radens höjd, steg = våningshöjd
-const fonster = (A, w, d, y0, steg, rader, kol, kolS, { fw = .55, fh = .8, ram = 'vit', glas = 'is', tand = 'ljusgul', sidor = [0, 1, 2, 3] } = {}) => {
+export const fonster = (A, w, d, y0, steg, rader, kol, kolS, { fw = .55, fh = .8, ram = 'vit', glas = 'is', tand = 'ljusgul', sidor = [0, 1, 2, 3] } = {}) => {
   for (const s of sidor) { const B = s % 2 ? d : w, ut = (s % 2 ? w : d) / 2, n = s % 2 ? kolS : kol; for (let r = 0; r < rader; r++) for (let k = 0; k < n; k++) { const u = (k - (n - 1) / 2) * (B / n), y = y0 + r * steg; if (ram) ruta(A, ram, fw + .18, fh + .18, s, u, y - .09, ut + .02); ruta(A, (k * 7 + r * 5 + s * 3) % 6 === 0 ? tand : glas, fw, fh, s, u, y, ut + .035); } }
 };
-const markis = (A, x, y, z, w, f1, f2, n = 6) => { for (let i = 0; i < n; i++) A.b(i % 2 ? f2 : f1, w / n, .1, .95, x - w / 2 + (i + .5) * w / n, y, z + .4, .32, 0, 0, 1, 0).b(i % 2 ? f2 : f1, w / n, .2, .06, x - w / 2 + (i + .5) * w / n, y - .3, z + .85, 0, 0, 0, 1, 0); };
+export const markis = (A, x, y, z, w, f1, f2, n = 6) => { for (let i = 0; i < n; i++) A.b(i % 2 ? f2 : f1, w / n, .1, .95, x - w / 2 + (i + .5) * w / n, y, z + .4, .32, 0, 0, 1, 0).b(i % 2 ? f2 : f1, w / n, .2, .06, x - w / 2 + (i + .5) * w / n, y - .3, z + .85, 0, 0, 0, 1, 0); };
 const bilen = (f, f2, taxi) => (A) => {
   A.b(f, 2.9, .5, 1.36, 0, .24, 0, 0, 0, 0, .97, .1).b(f, 1.55, .5, 1.2, -.12, .72, 0, 0, 0, 0, .84, .08).b('is', 1.4, .32, 1.24, -.12, .77, 0, 0, 0, 0, .86, 0).b('is', 1.6, .32, 1.0, -.12, .77, 0, 0, 0, 0, .86, 0).b(f, .1, .36, 1.26, -.12, .76, 0, 0, 0, 0, .9, 0).b(f2, 2.94, .1, 1.4, 0, .3, 0, 0, 0, 0, 1, .02);
   for (const x of [-.92, .92]) for (const z of HORN) hjul(A, x, .27, z * .62, .27, 'natt', 'gra'); for (const z of HORN) A.b('ljusgul', .06, .16, .28, 1.45, .46, z * .45, 0, 0, 0, 1, 0).b('rod', .06, .16, .28, -1.45, .46, z * .45, 0, 0, 0, 1, 0);

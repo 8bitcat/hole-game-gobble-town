@@ -46,7 +46,10 @@ lagg('stad', [['kon', 1, 'c', .2, .52], ['brandpost', 2, 'c', .3, .82], ['skrap'
   ['taxi', 6, 'b', 1.5, 1.25, .74], ['stadsbil', 6, 'b', 1.5, 1.25, .74], ['glassbil', 7, 'b', 1.75, 2.2, .88], ['buss', 7, 'b', 2.15, 1.95, .8], ['stortrad', 7, 'c', 1.5, 4.7],
   ['radhus', 9, 'b', 2.4, 5.9, 2.2], ['kafe', 9, 'b', 2.6, 4.3, 2.4], ['hyreshus', 10, 'b', 3.2, 8.6, 2.7], ['skola', 10, 'b', 3.7, 5.6, 2.5],
   ['hotell', 11, 'b', 3.9, 12, 3.4], ['varuhus', 11, 'b', 4.4, 6.4, 3.4], ['kyrka', 11, 'b', 2.7, 11, 4.6], ['kontor', 12, 'b', 4.2, 16, 4.2], ['pariserhjul', 12, 'b', 5.6, 12, 2.6],
-  ['skyskrapa', 13, 'b', 5, 23, 5], ['stadion', 13, 'c', 8.2, 4.6], ['stadshus', 14, 'b', 8.2, 14.5, 5.6]]);
+  ['skyskrapa', 13, 'b', 5, 23, 5], ['stadion', 13, 'c', 8.2, 4.6], ['stadshus', 14, 'b', 8.2, 14.5, 5.6],
+  // Flygplatsen, Nöjesfältet och vinterns pepparkakshus
+  ['vaska', 1, 'b', .26, .7, .14], ['vindstrut', 4, 'c', .48, 3.3], ['vagnvaska', 5, 'b', 1.3, 1.7, .6], ['smaplan', 9, 'b', 2.0, 2.1, 2.25], ['helikopter', 9, 'b', 2.3, 2.5, 1.1], ['hangar', 11, 'b', 4.3, 4.5, 3.6], ['flygtorn', 11, 'b', 1.95, 10.6, 1.95], ['flygplan', 14, 'b', 7.8, 6, 6.9],
+  ['ballong', 1, 'c', .22, 1.0], ['popcorn', 1, 'b', .2, .56, .2], ['radiobil', 5, 'b', 1.05, 1.8, .7], ['kopparna', 9, 'c', 3.05, 2.1], ['cirkustalt', 11, 'c', 4.25, 7.3], ['falltorn', 12, 'c', 1.7, 14.2], ['bergbana', 14, 'b', 8.1, 8, 5.9], ['pepparhus', 9, 'b', 2.5, 5.1, 2.25]]);
 export const PRYLAR = P;
 export const VARELSE = { marknad: 'hona', kok: 'mus', tradgard: 'groda', hamn: 'krabba', leksak: 'ankungen', vinter: 'pingvin' };
 export const GULD = { marknad: ['apple', 'brod', 'tunna'], kok: ['agg', 'mugg', 'tekanna'], tradgard: ['tulpan', 'morot', 'tomte'], hamn: ['snacka', 'fisk', 'ankare'], leksak: ['kloss', 'snurra', 'nalle'], vinter: ['polkagris', 'klapp', 'snogubbe'] };

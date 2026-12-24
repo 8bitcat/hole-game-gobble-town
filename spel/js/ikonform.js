@@ -34,6 +34,6 @@ Object.assign(IKON, {
   panytt: (A) => { for (let i = 0; i < 9; i++) { const a = .55 + i * .56; A.b('gron', .34, .46, .24, Math.cos(a) * .74 , Math.sin(a) * .74 - .23, 0, 0, 0, a); } const a = .35; A.lagg(pil(.42, .34, .26), 'gron', Math.cos(a) * .76, Math.sin(a) * .76 - .12, .02, 0, 0, PI + a - .25); A.lagg(stj(.44, .21, .2), 'guld', 0, 0, .05); },
   rusa: (A) => { const s = new T.Shape(); [[.12, 1], [-.62, -.12], [-.08, -.12], [-.28, -1], [.62, .22], [.08, .22], [.42, 1]].forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x, y)); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth: .26, bevelEnabled: true, bevelThickness: .06, bevelSize: .06, bevelSegments: 1 }); g.translate(0, 0, -.13); A.lagg(g, 'guld'); },
 });
-['glassbil', 'stortrad', 'pariserhjul', 'varuhus', 'skyskrapa', 'stadshus'].forEach((id, i) => { IKON['del' + i] = (A) => MODELL[id](A); });
+['glassbil', 'stortrad', 'pariserhjul', 'varuhus', 'skyskrapa', 'stadshus', 'flygplan', 'bergbana'].forEach((id, i) => { IKON['del' + i] = (A) => MODELL[id](A); });
 for (const id of Object.keys(KANT)) IKON['kant-' + id] = (A) => hal(A, id, 1);
 export const ikonForm = (id) => { const A = new Form(); (IKON[id] || MODELL[id])(A); return A.klar(); };

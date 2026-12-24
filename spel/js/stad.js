@@ -21,6 +21,14 @@ const TYP = {
   hjul: { mark: 'gras', stor: [['pariserhjul', 1], ['stand', 2]], mellan: ['trad', 'kiosk', 'bank', 'planta', 'gunga'], sma: ['boll', 'kula', 'kloss', 'snoboll', 'apple'] },
   stadion: { mark: 'sten', stor: [['stadion', 1]], mellan: ['planta', 'trad', 'brevlada'], sma: ['boll', 'kon', 'skrap', 'mjolk', 'brod'] },
   radhuset: { mark: 'sten', stor: [['stadshus', 1]], mellan: ['trad', 'hack', 'planta', 'bank'], sma: ['tulpan', 'kon', 'kula', 'brandpost', 'boll'] },
+  flyg: { mark: 'asfalt', stor: [['flygplan', 1]], mellan: ['vindstrut', 'planta', 'vagnvaska', 'brevlada'], sma: ['vaska', 'kon', 'apple', 'skrap', 'vaska'] },
+  hangar: { mark: 'asfalt', stor: [['hangar', 1], ['helikopter', 2]], mellan: ['vagnvaska', 'fat', 'vindstrut', 'tina', 'lastpall'], sma: ['kon', 'vaska', 'lada', 'pall', 'skrap'] },
+  smaflyg: { mark: 'gras', stor: [['smaplan', 3]], mellan: ['vindstrut', 'vagnvaska', 'trad', 'bank', 'hack'], sma: ['vaska', 'boll', 'kon', 'apple', 'brandpost'] },
+  terminal: { mark: 'sten', stor: [['flygtorn', 1], ['kafe', 1], ['helikopter', 1]], mellan: ['vagnvaska', 'busskur', 'planta', 'bank', 'vagnvaska'], sma: ['vaska', 'mugg', 'vaska', 'skrap', 'mjolk'] },
+  bergbana: { mark: 'tivoli', stor: [['bergbana', 1]], mellan: ['planta', 'brevlada', 'hack'], sma: ['ballong', 'popcorn', 'kula', 'boll', 'apple'] },
+  tivoli: { mark: 'tivoli', stor: [['kopparna', 1], ['karusell', 1], ['stand', 1]], mellan: ['radiobil', 'radiobil', 'kiosk', 'planta', 'radiobil', 'bank'], sma: ['ballong', 'popcorn', 'ballong', 'boll', 'kloss'] },
+  cirkus: { mark: 'tivoli', stor: [['cirkustalt', 1], ['stand', 2]], mellan: ['vagn', 'planta', 'bank', 'kiosk', 'trad'], sma: ['popcorn', 'boll', 'ballong', 'kula', 'apple'] },
+  falltorn: { mark: 'gras', stor: [['falltorn', 1], ['kopparna', 1], ['glassbil', 1]], mellan: ['trad', 'radiobil', 'bank', 'planta', 'hack'], sma: ['ballong', 'kula', 'popcorn', 'skrap', 'boll'] },
 };
 // vilka kvarter som finns i varje stadsdel; det nya kommer först och får flest rutor. mitt = kvarteret i mitten
 const DEL = [
@@ -30,8 +38,12 @@ const DEL = [
   { mitt: 'kop', nytt: ['kop', 'kafe', 'kafe'], gamla: ['villor', 'park', 'kaj', 'by', 'torg'] },
   { mitt: 'hotell', nytt: ['hog', 'hog', 'skola', 'hotell'], gamla: ['kop', 'kafe', 'park', 'villor', 'kaj'] },
   { mitt: 'radhuset', nytt: ['city', 'kontor', 'city', 'hjul', 'stadion'], gamla: ['hog', 'hotell', 'kop', 'kafe', 'park', 'hamn', 'skola'] },
+  { mitt: 'flyg', nytt: ['flyg', 'hangar', 'smaflyg', 'terminal', 'hangar'], gamla: ['hog', 'hotell', 'kop', 'kontor', 'city', 'park', 'kafe'] },
+  { mitt: 'bergbana', nytt: ['bergbana', 'tivoli', 'cirkus', 'falltorn', 'tivoli', 'hjul'], gamla: ['city', 'hotell', 'kop', 'kafe', 'hog', 'park', 'hamn'] },
 ];
-export function ritaStad(del, fro) {
+// vinterstaden: samma stad, men en del saker byts mot vintersaker i samma storlek
+const VINTER = { stortrad: 'julgran', trad: 'liten', hus: 'stuga', radhus: 'pepparhus', tulpan: 'polkagris', kal: 'pepparkaka', blabar: 'snoboll', boll: 'klapp', planta: 'snogubbe', hobal: 'storklapp', standgron: 'glogg', kanna: 'lykta' };
+export function ritaStad(del, fro, vinter = 0) {
   const r = slump(fro * 7919 + del * 101 + 13), D = DEL[del], N = STAD.delar[del].rutor, B = N * RUTA / 2 + GATA / 2, saker = [], kvarter = [], mitt = N >> 1, ta = (l) => l[Math.floor(r() * l.length)];
   const lagg = (id, x, z, sida = 0, rad = bred(PRYLAR[id])) => { const s = { id, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, vr: [0, Math.PI / 2, Math.PI, -Math.PI / 2][sida], rad }; saker.push(s); return s; };
   // varje nytt kvarter kommer med minst en gång, resten lottas: 55 % nytt
@@ -56,5 +68,6 @@ export function ritaStad(del, fro) {
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = -B + GATA / 2 + i * RUTA, z = -B + GATA / 2 + j * RUTA; if (i < N && j < N) lagg('lyktstolpe', x + 2.55, z + 2.55, 1); if (i && j) lagg(r() < .5 ? 'brandpost' : 'skrap', x - 2.6, z - 2.6); const sm = ta(['kon', 'boll', 'apple', 'skrap']), a = r() < .5; for (const [u, v] of [[1.5, 1.5], [-1.5, 1.5], [1.5, -1.5], [-1.5, -1.5]]) lagg('kon', x + u, z + v); for (const u of [-4.6, -3.9, -3.2, 3.2, 3.9, 4.6]) if (Math.max(Math.abs(a ? x + u : x), Math.abs(a ? z : z + u)) < B - 1) lagg(PRYLAR[sm].k > 1 ? 'apple' : sm, a ? x + u : x, a ? z : z + u); }   // mat vid varje startplats
   // startplatser: korsningarna, de i mitten först borta från varandra
   const starter = []; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) starter.push([-B + GATA / 2 + i * RUTA, -B + GATA / 2 + j * RUTA]);
-  return { varld: 'stad', del, fro, w: 0, B, N, saker, kvarter, starter, sten: [], vand: new Set(), x: 0, z: 0, mal: [], start: 1, mitt: { ...(({ x, z }) => ({ x, z }))(kvarter[mitt * N + mitt]), h: HK } };
+  if (vinter) for (const s of saker) s.id = VINTER[s.id] || s.id;
+  return { varld: 'stad', del, fro, vinter, w: 0, B, N, saker, kvarter, starter, sten: [], vand: new Set(), x: 0, z: 0, mal: [], start: 1, mitt: { ...(({ x, z }) => ({ x, z }))(kvarter[mitt * N + mitt]), h: HK } };
 }

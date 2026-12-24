@@ -59,7 +59,7 @@ export const NYHET_VID = [0, 4, 8, 12, 16];
 export const KANTER = [
   { id: 'jord', stj: 0 }, { id: 'kakel', stj: 20 }, { id: 'badring', stj: 50 }, { id: 'pizza', stj: 85 }, { id: 'kugge', stj: 125 }, { id: 'stjarn', stj: 170 }, { id: 'krona', stj: 230 },
   { id: 'komet', reb: 1 }, { id: 'kristall', reb: 3 }, { id: 'stadsljus', reb: 5 },
-  { id: 'lager', liga: 1 },
+  { id: 'lager', liga: 1 }, { id: 'istapp', vinter: 3 },
   { id: 'blomster', kop: 'matsack' },
   ...['munk', 'brunn', 'sno', 'ros', 'lava', 'regnbage', 'kaka', 'mane'].map((id) => ({ id, kop: 'halkanter' })),
 ];
@@ -98,6 +98,8 @@ export const STAD = {
     { id: 'kop', kronor: 70, rutor: 6, halar: 7, botar: [.45, .85] },
     { id: 'hog', kronor: 120, rutor: 7, halar: 8, botar: [.5, .92] },
     { id: 'centrum', kronor: 185, rutor: 8, halar: 8, botar: [.55, 1] },
+    { id: 'flyg', kronor: 245, rutor: 8, halar: 8, botar: [.6, 1] },
+    { id: 'noje', kronor: 310, rutor: 8, halar: 8, botar: [.65, 1] },
   ],
   kronor: [10, 7, 5, 3, 2, 1, 1, 1], krHal: 1, krHalMax: 3, krGammal: .5,            // kronor per plats och per uppätet hål; äldre stadsdelar ger hälften
   mynt: [1, .75, .6, .45, .35, .3, .3, .3],                             // andel av en vanlig banas mynt

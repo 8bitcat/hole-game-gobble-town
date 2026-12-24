@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><link rel="stylesheet" href="stil.css"><canvas id="duk"></canvas><div id="halnamn"></div><script type="module">
 import {Scen} from './js/scen.js';import {StadVarld} from './js/stadvarld.js';import {ritaStad} from './js/stad.js';import {Match} from './js/match.js';import {STAD} from './js/balans.js';import {tank} from './js/hal.js';
 const Q=new URLSearchParams(location.search),d=+Q.get('d')||0,T=+Q.get('t')||8,niva=+Q.get('n')||0,S=new Scen(document.getElementById('duk')),V=new StadVarld(S),K=['jord','kakel','badring','pizza','kugge','komet','kristall','stadsljus'];
-const M=new Match(ritaStad(d,+Q.get('f')||3),Array.from({length:STAD.delar[d].halar},(_,i)=>({slot:i,namn:['Du','Lucky Mole','Tiny Teapot','Sunny Acorn','Mighty Carrot','Sneaky Muffin','Golden Barrel','Happy Apple'][i],kant:K[i],farg:i,typ:i?'bott':'jag',skicklig:.7})));
+const M=new Match(ritaStad(d,+Q.get('f')||3,+Q.get('vinter')||0),Array.from({length:STAD.delar[d].halar},(_,i)=>({slot:i,namn:['Du','Lucky Mole','Tiny Teapot','Sunny Acorn','Mighty Carrot','Sneaky Muffin','Golden Barrel','Happy Apple'][i],kant:K[i],farg:i,typ:i?'bott':'jag',skicklig:.7})));
 if(niva){M.jag.xp=STAD.niva[niva];M.vaxer(M.jag);M.jag.r=STAD.radie[niva];}
 V.bygg(M,'jord');for(let i=0;i<T*30;i++){tank(M,M.jag,1/30);M.steg(1/30);if(i>T*30-90)V.steg(1/30,M);}
 const t0=performance.now();for(let i=0;i<20;i++){V.steg(1/60,M);S.rita(1);}S.r.getContext().finish();document.title='klar '+((performance.now()-t0)/20).toFixed(1)+' ms, '+S.r.info.render.triangles+' tri, '+S.r.info.render.calls+' anrop, '+V.antal+' saker, storlek '+M.niva;

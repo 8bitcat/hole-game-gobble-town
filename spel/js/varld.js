@@ -12,7 +12,7 @@ import { MARK, gorMark } from './mark.js';
 import { AndraHal } from './andrahal.js';
 const PI = Math.PI, m4 = new T.Matrix4(), q = new T.Quaternion(), q2 = new T.Quaternion(), p = new T.Vector3(), sk = new T.Vector3(), fg = new T.Color();
 export const lerp = (a, b, f) => a + (b - a) * f;
-export const HAL = { value: new T.Vector4(0, 0, .5, 0) }, KAM = { value: new T.Vector3() }, TID = { value: 0 }, HAV = { value: 0 }, HALAR = { value: Array.from({ length: 7 }, () => new T.Vector4()) };   // HALAR: de andra hålen (x, z, radie)
+export const HAL = { value: new T.Vector4(0, 0, .5, 0) }, KAM = { value: new T.Vector3() }, TID = { value: 0 }, HAV = { value: 0 }, SNO = { value: 0 }, HALAR = { value: Array.from({ length: 7 }, () => new T.Vector4()) };   // HALAR: de andra hålen (x, z, radie)
 const ANDRA = 'uniform vec4 uHalar[7];\n', ANDRAHAL = (g) => `for (int i = 0; i < 7; i++) { float rl = uHalar[i].z; if (rl > 0.) { float l2 = length(vW.xz - uHalar[i].xy); ${g} } }`;
 // glimten på glas, metall och glasyr och en svag ljus kant uppåt. Räknas bara där solen når, så skuggorna förblir lugna.
 const GLIMT = `
@@ -25,13 +25,14 @@ const GLIMT = `
 export function sakMat({ guld, mark, ...extra } = {}) {
   const m = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, ...extra });
   m.onBeforeCompile = (s) => {
-    s.uniforms.uHal = HAL; s.uniforms.uKam = KAM; s.uniforms.uHalar = HALAR;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; attribute float glans; varying float vG;').replace('#include <project_vertex>', '#include <project_vertex>\nvG = glans;\nvec4 wq = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvW = (modelMatrix * wq).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vG; uniform vec4 uHal; uniform vec3 uKam; ' + ANDRA)
+    s.uniforms.uHal = HAL; s.uniforms.uKam = KAM; s.uniforms.uHalar = HALAR; s.uniforms.uSno = SNO;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; attribute float glans; varying float vG; varying float vSn;').replace('#include <project_vertex>', '#include <project_vertex>\nvG = glans; vSn = 0.;\nvec4 wq = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nvSn = step(.38, position.y); wq = instanceMatrix * wq;\n#endif\nvW = (modelMatrix * wq).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vG; varying float vSn; uniform float uSno; uniform vec4 uHal; uniform vec3 uKam; ' + ANDRA)
       .replace('#include <opaque_fragment>', GLIMT + '#include <opaque_fragment>')
       .replace('#include <color_fragment>', `#include <color_fragment>
       ${guld ? 'diffuseColor.rgb = vec3(1., .68, .13) * (.5 + .75 * dot(diffuseColor.rgb, vec3(.3, .6, .1)));' : ''}
       ${mark ? 'if (length(vW.xz - uHal.xy) < uHal.z * 1.04 && vW.y > -.4) discard; ' + ANDRAHAL('if (l2 < rl * 1.04 && vW.y > -.4) discard;') : ''}
+      ${guld || mark ? '' : 'if (uSno > .5 && vSn > .5) { vec3 nw = normalize(cross(dFdx(vW), dFdy(vW))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9, .95, 1.), smoothstep(.5, .72, nw.y)); }'}
       if (vW.y < 0.) diffuseColor.rgb *= clamp(1. + vW.y * .5 / uHal.z, .2, 1.);
       if (uHal.w > .5 && vW.y > .3 && vW.z - uHal.y > uHal.z * 1.12) { vec3 h = vec3(uHal.x, 0., uHal.y), d = normalize(uKam - h), v = vW - h; float a = length(v - d * dot(v, d)); float br = uHal.w > 1.5 ? uHal.z * 1.7 + 1.3 : uHal.z * 1.25 + .3; if (a < br) { vec2 f = mod(gl_FragCoord.xy, 4.); if (mod(f.x + f.y, 2.) < 1. || a < br * .78 && mod(f.x, 2.) < 1.) discard; } }`);
   };
@@ -71,7 +72,7 @@ export class Varld {
     this.hog = null; if (this.v.has('sno')) { const l = R.saker.filter((k) => k.p.k === 1 && !k.gar && !k.ovanpa && !k.guld && Math.hypot(k.x - b.x, k.z - b.z) > 3.4); this.hog = { l, o: new T.InstancedMesh(new Form().s('#ffffff', 1, 0, 0, 0, 1, .8, 1, 1).klar(), MAT, l.length || 1), s: l.map(() => 1) }; this.hog.o.castShadow = true; this.hog.o.frustumCulled = false; l.forEach((k, i) => this.sattHog(k, i)); this.fast.add(this.hog.o); }
     this.S.stamning(this.M, this.v); this.luft.satt(this.v, b); this.kam = { x: R.x, z: R.z, d: null }; this.duck = 0; this.steg(0, R); this.S.scen.add(this.g); this.S.forbered(this.g);
   }
-  rensa() { if (!this.fast) return; this.andra.rensa(); this.fast.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.egen) o.geometry.dispose(); }); this.g.remove(this.fast); this.fast = null; this.typer.clear(); this.luft.rensa(); this.S.scen.remove(this.g); }
+  rensa() { if (!this.fast) return; this.andra.rensa(); this.fast.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.egen) o.geometry.dispose(); }); this.g.remove(this.fast); this.fast = null; this.typer.clear(); this.luft.rensa(); SNO.value = 0; this.S.scen.remove(this.g); }
   // golvet, kanten och omgivningen ritas i mark.js; här läggs murarna till
   markGor(b) {
     const { mark, upp, halv } = gorMark(b), o = new T.Mesh(mark, this.markMat), u = new T.Mesh(upp, MARKMAT), A = new Form(); o.receiveShadow = u.receiveShadow = u.castShadow = true; o.egen = u.egen = 1; HAV.value = halv; this.fast.add(o, u);
