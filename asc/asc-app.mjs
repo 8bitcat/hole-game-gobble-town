@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Hole Game: Gobble Town i App Store Connect via App Store Connect API – kopierad från heroes-tycoon/asc/asc-app.mjs
 // 2026-12-20 (som kom från mobilfabriken) och anpassad: bara iPhone (stående skärmbilder 6,9" + 6,5", ingen iPad),
 // kategori Games → Puzzle, Casual, åldersgräns 4+ (Apple ID 6851404605). Texterna läses ur app/appstore-en.md
@@ -69,13 +70,17 @@ function lasTexter(fil) {
 const SPELSPRAK = { sv: 'sv', 'en-US': 'en', 'de-DE': 'de', 'fr-FR': 'fr', 'es-ES': 'es', it: 'it', 'pt-BR': 'pt', 'nl-NL': 'nl', da: 'da', no: 'nb', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', ms: 'ms' };
 // texterna finns inte förrän spelsessionen skriver dem: utan app/appstore-en.md blir SPRAK tomt och bara grunden körs
 const SPRAK = {}, TXT = path.join(APP, '..', 'asc', opt('texter', 'texter'));   // asc/texter/<spelspråk>.json, granskade av tools/butikskoll.mjs
-const NOTER = `Hole Game: Gobble Town is an offline puzzle game in 3D. Drag anywhere on the screen to steer the hole; swallow what the order at the top asks for before the clock runs out.
+const NOTER = `Hole Game: Gobble Town is a puzzle game in 3D that also works offline. Drag anywhere on the screen to steer the hole; swallow what the order at the top asks for before the clock runs out.
 
 A short guide starts on first launch (tap "Skip" to leave it). No account or login is needed.
 
 PURCHASES: tap the coin counter or "Shop" on the home screen. The shop is shown from the second launch, or as soon as five levels are cleared. To see it at once: launch the game, close it, and launch it again. All purchases are delivered at once. Restore purchases is at the bottom of the shop and in the menu.
 
 FRIENDS: the six-digit friend code only shares a player name from a built-in list, the number of cleared levels and today's time. There is no chat and no text written by players. "Delete my online data" is in the menu.
+
+BIG CITY (new in 1.1): opens after level 3, from the "Big City" button on the home screen. It can be played against bots without internet, or in a private room with friends through a link or a room code. Friends only see a player name from a built-in list and four fixed faces.
+
+NEW PURCHASE: "Big City pack" is in the shop and only changes how the hole looks.
 
 There are no ads and no loot boxes.`;
 for (const [loc, k] of Object.entries(SPELSPRAK)) { const f = path.join(TXT, k + '.json'); if (!fs.existsSync(f)) continue; const J = JSON.parse(fs.readFileSync(f, 'utf8')); SPRAK[loc] = { namn: J.namn, undertitel: J.undertitel, promo: J.reklamtext, beskrivning: J.beskrivning, nyckelord: J.sokord, nytt: J.nytt, support: 'https://8bitcat.github.io/hole-game-gobble-town/spel/support.html', marknad: 'https://8bitcat.github.io/hole-game-gobble-town/', noter: loc === 'en-US' ? NOTER : null }; }
@@ -265,6 +270,30 @@ async function bilderFor(sv, mapp) {
     for (const f of filer) console.log(`  ${B.typ} ${f}: ${await laddaUppBild(set.id, path.join(mapp, f))}`);
     console.log(`✓ ${B.typ}: ${filer.length} bilder`);
   }
+}
+
+// läser varje bilds läge, kontrollsumma och ordning hos Apple (koll räknar bara antalet)
+async function bildkoll() {
+  const app = await appen(), v = await versionAv(app); let fel = 0, ok = 0;
+  const lok = await alla(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`);
+  for (const loc of Object.keys(SPRAK)) {
+    const l = lokal(lok, loc), mapp = path.join(APP, 'store', opt('mapp', 'skarmbilder'), SPELSPRAK[loc] ?? 'en');
+    if (!l || !fs.existsSync(mapp)) { fel++; console.log(`✗ ${loc}: lokalisering eller bildmapp saknas`); continue; }
+    const sets = await alla(`/v1/appStoreVersionLocalizations/${l.id}/appScreenshotSets`);
+    for (const B of BILDSET) {
+      const filer = fs.readdirSync(mapp).filter((f) => f.startsWith(B.prefix) && f.endsWith('.png')).sort((a, b) => parseInt(a.slice(B.prefix.length)) - parseInt(b.slice(B.prefix.length))).slice(0, 10);
+      const set = sets.find((s) => s.attributes.screenshotDisplayType === B.typ);
+      const hos = set ? await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots`) : [];
+      if (hos.length !== filer.length) { fel++; console.log(`✗ ${loc} ${B.typ}: ${hos.length} hos Apple, ${filer.length} här`); }
+      hos.forEach((h, i) => {
+        const a = h.attributes, st = a.assetDeliveryState?.state, md5 = filer[i] && crypto.createHash('md5').update(fs.readFileSync(path.join(mapp, filer[i]))).digest('hex');
+        if (st === 'COMPLETE' && a.fileName === filer[i] && a.sourceFileChecksum === md5) ok++;
+        else { fel++; console.log(`✗ ${loc} ${B.typ} plats ${i + 1}: ${a.fileName} ${st}, väntade ${filer[i]}, summa ${a.sourceFileChecksum === md5 ? 'rätt' : 'fel'}`); }
+      });
+    }
+  }
+  console.log(`${fel ? '✗' : '✓'} bildkoll: ${ok} bilder klara och rätt, ${fel} fel`);
+  if (fel) process.exitCode = 1;
 }
 
 // ---------- granskning, pris, bygge, skicka ----------
@@ -505,6 +534,6 @@ async function forhands() {
   }
 }
 
-const K = { grund, inskick, push, film, forhands, koll, info, version, bilder, granskning, pris, bygge, skicka, avbryt, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node asc/asc-app.mjs skicka'); } };
+const K = { grund, inskick, push, film, forhands, koll, info, version, bilder, bildkoll, granskning, pris, bygge, skicka, avbryt, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node asc/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

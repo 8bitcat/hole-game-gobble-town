@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // App Store Connect API för bygget utan Mac (ios-linux/): signeringsfiler, byggnummer och uppladdning av ipa.
 // Samma API-nyckel som app/tools/asc-app.mjs. Skriver aldrig ut nycklar eller tokens.
 //   node ios-linux/asc-xtool.mjs signering <utmapp>     cert.der + profil.mobileprovision (App Store-profil, skapas om den saknas)

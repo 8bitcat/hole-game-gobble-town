@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Skapar version 1.1 i App Store Connect när 1.0 är klar hos Apple (kopierad från hollowmere-motel-night-desk 2026-12-15).
 //   node asc/asc-ny-version.mjs [1.1]     → «SKAPAD <id>», «FINNS <id>» eller «VANTAR <läge för 1.0>» (exit 2)
 // Nyckeln (94H7H2CY53) läses bara för att signera anropen och skrivs aldrig ut.
