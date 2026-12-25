@@ -27,7 +27,7 @@ const PIXELCITY = '6818844405';
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
 const BUNDLE = opt('bundle', 'io.eightbitcat.gobbletown');
-const cmd = args.find((a) => !a.startsWith('--') && a !== opt('bundle', '') && a !== opt('sprak', '') && a !== opt('version', '') && a !== opt('mapp', '')) || 'koll';
+const cmd = args.find((a) => !a.startsWith('--') && a !== opt('bundle', '') && a !== opt('sprak', '') && a !== opt('version', '') && a !== opt('mapp', '') && a !== opt('texter', '')) || 'koll';
 
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
@@ -68,7 +68,7 @@ function lasTexter(fil) {
 // övriga 13 språk: app/appstore-<ASC-språk>.md (de-DE, fr-FR, es-ES, it, pt-BR, nl-NL, da, no, fi, pl, tr, id, ms)
 const SPELSPRAK = { sv: 'sv', 'en-US': 'en', 'de-DE': 'de', 'fr-FR': 'fr', 'es-ES': 'es', it: 'it', 'pt-BR': 'pt', 'nl-NL': 'nl', da: 'da', no: 'nb', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', ms: 'ms' };
 // texterna finns inte förrän spelsessionen skriver dem: utan app/appstore-en.md blir SPRAK tomt och bara grunden körs
-const SPRAK = {}, TXT = path.join(APP, '..', 'asc', 'texter');   // asc/texter/<spelspråk>.json, granskade av tools/butikskoll.mjs
+const SPRAK = {}, TXT = path.join(APP, '..', 'asc', opt('texter', 'texter'));   // asc/texter/<spelspråk>.json, granskade av tools/butikskoll.mjs
 const NOTER = `Hole Game: Gobble Town is an offline puzzle game in 3D. Drag anywhere on the screen to steer the hole; swallow what the order at the top asks for before the clock runs out.
 
 A short guide starts on first launch (tap "Skip" to leave it). No account or login is needed.
