@@ -118,3 +118,9 @@ Carl: «efter några banor möta på andra hål (bottar och att man ska kunna sp
 - Svaret efter rättningen: `I BALANS: Hole Game: Gobble Town – 14 av 18 mål klaras (mätt 2026-12-24 14:31 UTC)`. De fyra övriga är inte aktuella: spelet har ingen byggtid och ingen köpvaluta. Tiden mellan köpen är nu 4,9 minuter.
 - Guideprovet i WebKit 375×667 gav 1 FEL en gång av fem. Vilket steg det var sparades inte. De fyra senaste gångerna, tre av dem under belastning, var ALLT OK.
 - 24 dec: 1.0 (5) VALID och IN_BETA_TESTING, Carl är INSTALLED. Hela tredje satsen ovan. Inskicket 1.0 (1) är orört.
+
+## 25 dec: 1.0 ute, 1.0.1 släppt, 1.1 inskickad
+- 1.0.1 som självuppdatering direkt efter godkännandet: Storstaden, ny grafik och ljud gjort i kod.
+- 1.1 (6) inskickad 20:53, inskick a5a52904, AFTER_APPROVAL, med Storstadspaketet (2,99 dollar). Högst 10 % kodlikhet mot 14 av våra andra spel.
+- PPO-testet väntar tills 1.1 med de nya bilderna är ute.
+- Guideprovets okända fel från 24 dec: provet tittade en gång efter 0,45 s om guiden var gömd. Det väntar nu in bildrutan. Spelet ändrades inte.
